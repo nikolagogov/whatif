@@ -1,0 +1,8 @@
+schemaVersion: 1
+description: >-
+  Explicit alternative causal paths. Each path references ordered relation IDs from
+  causal-relations.yaml through the Content Graph; this registry does not create
+  or infer causal relations. Branch sets define alternative paths from a shared
+  split node. Nested sets extend a selected parent alternative; exclusions declare
+  incompatible combinations. Every alternative carries an explicit assumption.
+branchSets: []
