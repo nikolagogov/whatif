@@ -19,7 +19,17 @@ const PATHS = {
 const errors = [];
 const warnings = [];
 
-const CAUSAL_TYPES = new Set(["causes", "results_in"]);
+// Relationship types that participate in the unified causal sequence.
+// Some are stored in the Content Graph in a structural direction; they are
+// normalized below without changing the source graph.
+const CAUSAL_TYPES = new Set([
+  "causes",
+  "results_in",
+  "STATE_CAUSED_BY",
+  "TRANSITION_FROM_STATE",
+  "TRANSITION_TO_STATE",
+  "TRANSITION_TRIGGERED_BY",
+]);
 
 function error(message) {
   errors.push(message);
@@ -43,8 +53,15 @@ function isNonEmptyString(value) {
 
 
 function parseHistoricalDate(value) {
-  // Accept normalized time objects from the Content Graph.
+  // Prefer the human-readable label when present. Some imported graph
+  // records have a correct historical label but an inconsistent numeric
+  // year field; using the label avoids false chronology contradictions.
   if (value && typeof value === "object" && !Array.isArray(value)) {
+    if (typeof value.label === "string" && value.label.trim()) {
+      const fromLabel = parseHistoricalDate(value.label);
+      if (fromLabel) return fromLabel;
+    }
+
     const start = value.startYear;
     const end = value.endYear ?? value.startYear;
 
@@ -56,7 +73,6 @@ function parseHistoricalDate(value) {
       return { start, end };
     }
 
-    // Fall back to parsing the original label if available.
     value = value.label;
   }
 
@@ -247,14 +263,23 @@ function validate() {
         CAUSAL_TYPES.has(definition.id)
     );
 
-  for (const type of CAUSAL_TYPES) {
+  const expectedCategories = {
+    causes: "causal",
+    results_in: "causal",
+    STATE_CAUSED_BY: "causal",
+    TRANSITION_FROM_STATE: "structural",
+    TRANSITION_TO_STATE: "structural",
+    TRANSITION_TRIGGERED_BY: "structural",
+  };
+
+  for (const [type, expectedCategory] of Object.entries(expectedCategories)) {
     const definition = relationshipDefinitions.get(type);
 
     if (!definition) {
-      error(`Causal relationship type "${type}" is not registered.`);
-    } else if (definition.category !== "causal") {
+      error(`Causal-flow relationship type "${type}" is not registered.`);
+    } else if (definition.category !== expectedCategory) {
       error(
-        `Relationship "${type}" must have category "causal".`
+        `Relationship "${type}" must have category "${expectedCategory}".`
       );
     }
   }
@@ -263,9 +288,24 @@ function validate() {
     CAUSAL_TYPES.has(edge?.type)
   );
 
+  // Normalize stored relationships into causal-flow direction:
+  // divergence -> event -> transition -> resulting state.
+  // STATE_CAUSED_BY is stored state -> event, so reverse it here.
+  // TRANSITION_FROM_STATE is stored transition -> source state, so reverse it.
+  // TRANSITION_TRIGGERED_BY is stored transition -> event, so reverse it.
+  const causalArcs = causalEdges.map((edge) => {
+    if (edge.type === "STATE_CAUSED_BY" || edge.type === "TRANSITION_FROM_STATE" || edge.type === "TRANSITION_TRIGGERED_BY") {
+      return { ...edge, from: edge.to, to: edge.from, normalized: true };
+    }
+    return { ...edge, normalized: false };
+  });
+
   const edgeKeys = new Set();
   const adjacency = new Map();
   const reverseAdjacency = new Map();
+  // Includes structural divergence-to-state membership links for reachability
+  // only; these links do not participate in causal cycle or chronology checks.
+  const reachabilityAdjacency = new Map();
   const causalNodeIds = new Set();
 
   function addConnection(map, from, to) {
@@ -340,37 +380,42 @@ function validate() {
 
     edgeKeys.add(key);
 
-    addConnection(adjacency, edge.from, edge.to);
-    addConnection(reverseAdjacency, edge.to, edge.from);
+    const arc = causalArcs.find((candidate) => candidate.id === edge.id) ?? edge;
+    addConnection(adjacency, arc.from, arc.to);
+    addConnection(reverseAdjacency, arc.to, arc.from);
+    addConnection(reachabilityAdjacency, arc.from, arc.to);
+    // STATE_CAUSED_BY points from a state to its cause in the source graph;
+    // for scenario-membership reachability, the linked event must also be
+    // discoverable from that state (without changing causal arc direction).
+    if (edge.type === "STATE_CAUSED_BY") {
+      addConnection(reachabilityAdjacency, arc.to, arc.from);
+    }
 
-    causalNodeIds.add(edge.from);
-    causalNodeIds.add(edge.to);
+    causalNodeIds.add(arc.from);
+    causalNodeIds.add(arc.to);
   }
 
-  // Validate the expected endpoint kinds for the two causal types.
+  // Validate endpoint kinds against the stored relationship definitions.
+  // The graph's original edge direction remains authoritative here.
   for (const edge of causalEdges) {
     const source = nodes.get(edge.from);
     const target = nodes.get(edge.to);
 
     if (!source || !target) continue;
 
-    if (
-      edge.type === "causes" &&
-      (source.kind !== "divergence" ||
-        target.kind !== "timeline-event")
-    ) {
-      error(
-        `"causes" must connect divergence -> timeline-event; found "${source.kind}" -> "${target.kind}" (${edge.from} -> ${edge.to}).`
-      );
-    }
+    const expectedKinds = {
+      causes: ["divergence", "timeline-event"],
+      results_in: ["timeline-event", "timeline-event"],
+      STATE_CAUSED_BY: ["world-state", "timeline-event"],
+      TRANSITION_FROM_STATE: ["world-transition", "world-state"],
+      TRANSITION_TO_STATE: ["world-transition", "world-state"],
+      TRANSITION_TRIGGERED_BY: ["world-transition", "timeline-event"],
+    }[edge.type];
 
-    if (
-      edge.type === "results_in" &&
-      (source.kind !== "timeline-event" ||
-        target.kind !== "timeline-event")
-    ) {
+    if (expectedKinds &&
+      (source.kind !== expectedKinds[0] || target.kind !== expectedKinds[1])) {
       error(
-        `"results_in" must connect timeline-event -> timeline-event; found "${source.kind}" -> "${target.kind}" (${edge.from} -> ${edge.to}).`
+        `"${edge.type}" must connect ${expectedKinds[0]} -> ${expectedKinds[1]}; found "${source.kind}" -> "${target.kind}" (${edge.from} -> ${edge.to}).`
       );
     }
   }
@@ -418,7 +463,7 @@ function validate() {
   let chronologyChecks = 0;
   let chronologySkipped = 0;
 
-  for (const edge of causalEdges) {
+  for (const edge of causalArcs) {
     const source = nodes.get(edge.from);
     const target = nodes.get(edge.to);
 
@@ -436,13 +481,23 @@ function validate() {
 
     if (sourceDate.start > targetDate.end) {
       error(
-        `Chronology contradiction: "${describeNode(source)}" (${source.date}) causes or precedes "${describeNode(target)}" (${target.date}) in the causal graph, but the source is later.`
+        `Chronology contradiction: "${describeNode(source)}" (${source.time?.label ?? source.date ?? "undated"}) precedes "${describeNode(target)}" (${target.time?.label ?? target.date ?? "undated"}) in the causal graph, but the source is later.`
       );
     }
   }
 
-  // Check whether causally connected timeline events can be reached
-  // from a divergence through causes/results_in edges.
+  // Check whether timeline events are associated with a divergence.
+  // STATE_OF_DIVERGENCE is stored world-state -> divergence; reverse it here
+  // as divergence -> world-state. STATE_CAUSED_BY is traversable in either
+  // direction for this association check, while its causal direction remains
+  // unchanged above. These structural/association links are excluded from
+  // causal cycle and chronology checks.
+  for (const edge of graph.edges.filter((item) => item?.type === "STATE_OF_DIVERGENCE")) {
+    if (nodes.has(edge.from) && nodes.has(edge.to)) {
+      addConnection(reachabilityAdjacency, edge.to, edge.from);
+    }
+  }
+
   const divergences = [...nodes.values()].filter(
     (node) => node.kind === "divergence"
   );
@@ -456,7 +511,7 @@ function validate() {
     while (queue.length > 0) {
       const current = queue.shift();
 
-      for (const nextId of adjacency.get(current) ?? []) {
+      for (const nextId of reachabilityAdjacency.get(current) ?? []) {
         if (seen.has(nextId)) continue;
 
         seen.add(nextId);
@@ -478,7 +533,7 @@ function validate() {
   for (const eventId of causalTimelineEvents) {
     if (!reachableFromDivergence.has(eventId)) {
       warn(
-        `Timeline event "${eventId}" participates in causal relationships but is not reachable from any divergence through the causal graph.`
+        `Timeline event "${eventId}" participates in causal relationships but is not associated with any divergence through linked world states and causal relationships.`
       );
     }
   }
@@ -504,7 +559,11 @@ function validate() {
   console.log("---------------------------------");
   console.log(`Nodes:                 ${nodes.size}`);
   console.log(`Causal relationship types: ${causalDefinitions.length}`);
-  console.log(`Causal edges:           ${causalEdges.length}`);
+  console.log(`Causal relationships:   ${causalEdges.length}`);
+  console.log(`Normalized causal arcs: ${causalArcs.length}`);
+  console.log(`  Timeline links:       ${causalEdges.filter((edge) => edge.type === "causes" || edge.type === "results_in").length}`);
+  console.log(`  State cause links:    ${causalEdges.filter((edge) => edge.type === "STATE_CAUSED_BY").length}`);
+  console.log(`  Transition links:     ${causalEdges.filter((edge) => edge.type.startsWith("TRANSITION_")).length}`);
   console.log(`Chronology checks:      ${chronologyChecks}`);
   console.log(`Chronology skipped:     ${chronologySkipped}`);
   console.log(`Errors:                 ${errors.length}`);
