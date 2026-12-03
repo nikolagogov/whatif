@@ -138,8 +138,9 @@ export function sortPosts<T extends SortablePost>(posts: T[]): T[] {
     // Automatic order: newest first.
     if (a.key !== b.key) return b.key - a.key;
 
-    // Deterministic tie-breaker.
-    return a.post.id.localeCompare(b.post.id);
+    // IDs are allocated monotonically, so a larger Article ID is newer
+    // when several articles were first committed together.
+    return b.post.id.localeCompare(a.post.id);
   });
 
   return keyedPosts.map((item) => item.post);
