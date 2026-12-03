@@ -24,18 +24,22 @@ divergence:
     power.
 timeline:
 - id: nuclear-exchange-1962
+  headingId: the-48-hours
   date: 27 October 1962
   title: The nuclear exchange
   description: The Cuban Missile Crisis escalates into a nuclear exchange between the United States and the Soviet Union.
 - id: nuclear-winter
+  headingId: the-nuclear-winter
   date: 1962–1965
   title: Nuclear winter
   description: Nuclear fallout and climatic disruption devastate agriculture and cause widespread famine.
 - id: southern-hemisphere-survival
+  headingId: the-rise-of-the-south
   date: Late 20th century
   title: The surviving south
   description: Countries in the Southern Hemisphere preserve more of their population and institutional capacity.
 - id: new-world-order-2020s
+  headingId: sixty-years-later
   date: 2020s
   title: A different world order
   description: Surviving powers in the Global South shape a radically different international order.

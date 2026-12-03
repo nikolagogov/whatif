@@ -23,18 +23,22 @@ divergence:
   alternateOutcome: Spanish forces land in England and restore Catholic rule.
 timeline:
 - id: spanish-armada-timeline-1
+  headingId: the-landing
   date: '1588'
   title: The landing succeeds
   description: The Armada escorts Parma's army across the Channel.
 - id: spanish-armada-timeline-2
+  headingId: the-catholic-restoration
   date: Late 16th century
   title: Catholic restoration
   description: England's religious settlement is overturned amid conflict and resistance.
 - id: spanish-armada-timeline-3
+  headingId: spains-golden-age-extended
   date: 17th century
   title: A different balance of power
   description: Spain's influence expands, but the cost of controlling England strains its empire.
 - id: spanish-armada-timeline-4
+  headingId: no-british-empire
   date: Modern era
   title: No British Empire as we know it
   description: Global trade and colonial expansion develop along a different path.

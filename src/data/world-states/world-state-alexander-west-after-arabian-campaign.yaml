@@ -17,6 +17,4 @@ variables:
       arabian_coast: Arabian expedition underway
       western_mediterranean: Future campaign objective
     status: SIMULATED
-causedBy:
-  - arabian-campaign-322-bc
 evidence: []

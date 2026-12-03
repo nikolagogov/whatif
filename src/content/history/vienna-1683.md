@@ -23,18 +23,22 @@ divergence:
   alternateOutcome: Vienna falls before the relief army can save the city, altering the balance of power in Central Europe.
 timeline:
 - id: vienna-1683-timeline-1
+  headingId: the-fall-of-vienna
   date: 1683-09
   title: The fall of Vienna
   description: Ottoman forces capture the Habsburg capital.
 - id: vienna-1683-timeline-2
+  headingId: the-ottoman-advance
   date: Late 17th century
   title: The Ottoman advance
   description: The fall of Vienna changes the strategic balance in Central Europe.
 - id: vienna-1683-timeline-3
+  headingId: france-fills-the-vacuum
   date: 18th century
   title: France fills the vacuum
   description: France expands its influence as European powers adjust to the altered balance.
 - id: vienna-1683-timeline-4
+  headingId: a-different-enlightenment
   date: 18th century
   title: A different Enlightenment
   description: Intellectual and political developments unfold under a different continental order.

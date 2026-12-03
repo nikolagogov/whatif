@@ -1,0 +1,335 @@
+---
+import { formatDisplayDate } from '../lib/date-format.mjs';
+
+type TimelineCard = {
+  date: string;
+  title: string;
+  description?: string | null;
+  articleHref: string;
+  timelineHref: string;
+};
+
+type Props = {
+  items: TimelineCard[];
+};
+
+const { items = [] } = Astro.props;
+---
+
+{items.length > 0 && (
+  <div class="hig-timeline-cards">
+    {items.map((item) => (
+      <div class="hig-timeline-card hig-timeline-card--article">
+        <span class="hig-timeline-date">{formatDisplayDate(item.date)}</span>
+        <a
+          class="hig-timeline-article-arrow"
+          href={item.articleHref}
+          aria-label={`Jump to ${item.title} in its article`}
+          title="Go to this section"
+        >↑</a>
+        <span class="hig-timeline-copy">
+          <span class="hig-timeline-title">{item.title}</span>
+          {item.description && <span class="hig-timeline-description">{item.description}</span>}
+        </span>
+        <a class="hig-timeline-secondary-link" href={item.timelineHref}>
+          <span>Explore in Full Timeline</span>
+          <span class="hig-timeline-secondary-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    ))}
+  </div>
+)}
+
+<style is:global>
+  .hig-timeline-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hig-timeline-card {
+    display: grid;
+    grid-template-columns: 6.6667% 26.6666% minmax(0, 1fr);
+    align-items: start;
+    column-gap: 0;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 18px 20px;
+    color: inherit;
+    background: linear-gradient(105deg, rgba(126, 83, 31, .34) 0%, rgba(83, 77, 65, .28) 19%, rgba(25, 49, 65, .94) 43%, rgba(15, 43, 62, .97) 100%);
+    border: 1px solid var(--hig-surface-border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+    text-decoration: none;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+
+  .hig-timeline-card:not(.hig-timeline-card--article):hover {
+    transform: translateY(-3px);
+    border-color: #e9b75c;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, .32);
+  }
+
+  .hig-timeline-card:not(.hig-timeline-card--article):focus-visible {
+    outline: 2px solid var(--hig-gold, #e9b65a);
+    outline-offset: 3px;
+  }
+
+  .hig-timeline-date {
+    grid-column: 2;
+    padding-top: 2px;
+    color: var(--hig-gold, #e9b65a);
+    font-size: 1.08rem;
+    font-weight: 850;
+    line-height: 1.35;
+  }
+
+  .hig-timeline-copy {
+    grid-column: 3;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .hig-timeline-title {
+    color: #f5f7fa;
+    font-size: 1.08rem;
+    font-weight: 750;
+    line-height: 1.4;
+    transition: color .2s ease;
+  }
+
+  .hig-timeline-card:not(.hig-timeline-card--article):hover .hig-timeline-title {
+    color: var(--hig-gold-hover, #f2bd65);
+  }
+
+  .hig-timeline-description {
+    color: var(--hig-copy, #c7d0d9);
+    font-size: .98rem;
+    line-height: 1.6;
+  }
+
+  .hig-timeline-card--article {
+    position: relative;
+    grid-template-columns: 6.6667% 12% 7.5% minmax(0, 1fr) max-content;
+    align-items: center;
+    padding: 18px 22px;
+  }
+
+  .hig-timeline-card--article .hig-timeline-date {
+    grid-column: 2;
+  }
+
+  .hig-timeline-card--article .hig-timeline-copy {
+    grid-column: 4;
+    position: relative;
+    z-index: 2;
+    padding: 3px 14px 3px 0;
+    pointer-events: none;
+  }
+
+  .hig-timeline-article-arrow {
+    position: relative;
+    z-index: 3;
+    grid-column: 3;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    box-sizing: border-box;
+    border: 1px solid rgba(233, 182, 90, .82);
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(233, 182, 90, .22), rgba(233, 182, 90, .08));
+    color: #f3c36d;
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 14px rgba(0, 0, 0, .22);
+    transition: transform .2s ease, color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+
+  .hig-timeline-article-arrow:hover {
+    transform: translateY(-2px) scale(1.06);
+    border-color: #ffe0a0;
+    background: linear-gradient(145deg, rgba(233, 182, 90, .42), rgba(233, 182, 90, .2));
+    color: #fff4dc;
+    box-shadow: 0 7px 18px rgba(0, 0, 0, .3), 0 0 16px rgba(233, 182, 90, .16);
+  }
+
+  .hig-timeline-article-arrow:focus-visible {
+    outline: 2px solid #ffe0a0;
+    outline-offset: 4px;
+  }
+
+  .hig-timeline-card--article .hig-timeline-copy {
+    grid-column: 4;
+    position: relative;
+    z-index: 2;
+    padding: 3px 20px 3px 0;
+  }
+
+  .hig-timeline-secondary-link {
+    position: relative;
+    z-index: 3;
+    grid-column: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    max-width: 205px;
+    padding: 0 0 0 22px;
+    border-left: 1px solid rgba(233, 182, 90, .28);
+    color: var(--hig-gold, #e9b65a);
+    font-size: .78rem;
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: .035em;
+    text-align: right;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color .2s ease, border-color .2s ease;
+  }
+
+  .hig-timeline-secondary-arrow {
+    flex: 0 0 auto;
+    font-size: 1.15rem;
+    transition: transform .2s ease;
+  }
+
+  .hig-timeline-secondary-link:hover {
+    color: #fff0cf;
+    border-left-color: rgba(233, 182, 90, .72);
+  }
+
+  .hig-timeline-secondary-link:hover .hig-timeline-secondary-arrow {
+    transform: translateX(4px);
+  }
+
+  .hig-timeline-secondary-link:focus-visible {
+    outline: 2px solid var(--hig-gold, #e9b65a);
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+
+  @media (max-width: 900px) {
+    .hig-timeline-card--article {
+      grid-template-columns: 6.6667% 12% 8.5% minmax(0, 1fr);
+      row-gap: 12px;
+    }
+
+    .hig-timeline-card--article .hig-timeline-copy {
+      grid-row: 1;
+    }
+
+    .hig-timeline-card--article .hig-timeline-secondary-link {
+      grid-column: 4;
+      grid-row: 2;
+      justify-self: start;
+      max-width: none;
+      min-height: 38px;
+      padding: 0;
+      border-left: 0;
+      margin-top: 2px;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .hig-timeline-card--article {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 9px 12px;
+      padding: 16px;
+    }
+
+    .hig-timeline-card--article .hig-timeline-date {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .hig-timeline-article-arrow {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      width: 38px;
+      height: 38px;
+      font-size: 1.45rem;
+    }
+
+    .hig-timeline-card--article .hig-timeline-copy {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding: 0;
+    }
+
+    .hig-timeline-card--article .hig-timeline-secondary-link {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-self: start;
+      min-height: 38px;
+      padding: 0;
+      border-left: 0;
+      margin-top: 5px;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .hig-timeline-card {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      padding: 16px;
+    }
+
+    .hig-timeline-date,
+    .hig-timeline-copy {
+      grid-column: 1;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .hig-timeline-card--article {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 9px 12px;
+    }
+
+    .hig-timeline-card--article .hig-timeline-date {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .hig-timeline-card--article .hig-timeline-article-arrow {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .hig-timeline-card--article .hig-timeline-copy {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .hig-timeline-card--article .hig-timeline-secondary-link {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-self: start;
+      min-height: 38px;
+      padding: 0;
+      border-left: 0;
+      margin-top: 5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hig-timeline-card,
+    .hig-timeline-title,
+    .hig-timeline-article-arrow,
+    .hig-timeline-secondary-arrow {
+      transition: none;
+    }
+  }
+</style>

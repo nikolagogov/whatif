@@ -5,6 +5,7 @@
 }
 
 .narrative-flow h2,
+#article-narrative,
 .world-timeline-section,
 .world-state-section,
 .world-entities-section,
@@ -357,6 +358,13 @@
     margin-top: 12px;
     font-weight: 500;
     line-height: 1.45;
+}
+.article-float-clear{
+  display: block;
+  clear: both;
+  height: 0;
+  margin: 0;
+  padding: 0;
 }
 .article-figure.float-right{
   float: right;
@@ -993,11 +1001,11 @@
   border: 2px solid var(--hig-article-gold);
 }
 .timeline-event-header{
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(112px, 130px) minmax(0, 1fr) auto;
   align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: 10px;
-  row-gap: 4px;
+  column-gap: 14px;
+  row-gap: 5px;
 }
 .node-year{
   flex: 0 0 auto;
@@ -1009,23 +1017,58 @@
 }
 .node-event{
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 1.06rem;
+  font-weight: 600;
   line-height: 1.5;
-  color: var(--text-main);
+  color: var(--hig-text-primary);
 }
 .timeline-event-link{
   text-decoration: none;
-  border-bottom: 1px solid var(--border);
+  border: 0;
+  box-shadow: none;
 }
-.timeline-event-link:hover{
-  color: var(--neon-blue);
-  border-bottom-color: var(--neon-blue);
+.timeline-event-link:hover,
+.timeline-event-link:focus-visible{
+  color: var(--hig-accent-hover);
+  text-decoration: none;
+  border: 0;
+  box-shadow: none;
+}
+.timeline-examine-link{
+  justify-self: end;
+  color: var(--hig-article-gold);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.timeline-examine-link:hover,
+.timeline-examine-link:focus-visible{
+  color: var(--hig-accent-hover);
+  text-decoration: none;
 }
 .node-desc{
-  margin: 10px 0 0;
+  margin: 10px 0 0 144px;
   font-size: 0.96rem;
   line-height: 1.65;
   color: var(--text-muted);
+}
+@media (max-width: 700px){
+  .timeline-event-header{
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
+  }
+  .node-year{
+    grid-column: 1 / -1;
+  }
+  .timeline-examine-link{
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 5px;
+  }
+  .node-desc{
+    margin-left: 0;
+  }
 }
 .entities-grid{
     display: grid;
@@ -2242,5 +2285,804 @@
 
   .article-page .scenario-pagination__title {
     font-size: 0.88rem;
+  }
+}
+
+
+/* ==========================================================================
+   Article editorial redesign — open narrative, varied content treatments
+   Keep this layer in the shared article stylesheet; do not add page overrides.
+   ========================================================================== */
+
+/* Remove the nested-card effect: the narrative becomes an open reading canvas. */
+.article-page .article-body.narrative-flow {
+  display: block;
+  padding: clamp(8px, 1.4vw, 22px) 0;
+  margin: clamp(24px, 3vw, 44px) 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Most narrative sections are editorial text areas, not cards. */
+.article-page .article-body > .narrative-section {
+  position: relative;
+  margin: 0;
+  padding: clamp(28px, 3.2vw, 48px) clamp(8px, 1.4vw, 22px);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hig-editorial-rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Opening section: a quiet lead panel with a large editorial drop cap. */
+.article-page .article-body > .narrative-intro-section {
+  margin: 0 0 clamp(26px, 3vw, 42px);
+  padding: clamp(26px, 3vw, 42px);
+  background: var(--hig-editorial-surface-lead);
+  border: 0;
+  border-left: 4px solid var(--hig-accent);
+  border-radius: 3px 22px 22px 3px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+.article-page .narrative-intro-section > p:first-of-type::first-letter {
+  float: left;
+  margin: .08em .12em 0 0;
+  color: var(--hig-accent);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 3.65em;
+  font-weight: 700;
+  line-height: .78;
+}
+
+/* Section headings create rhythm through typography and rules, not card borders. */
+.article-page .article-body > .narrative-section h2 {
+  position: relative;
+  margin: 0 0 24px;
+  padding: 0 0 16px;
+  color: var(--hig-text-primary);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.65rem, 2.4vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -.025em;
+  border: 0;
+}
+
+.article-page .article-body > .narrative-section h2::before {
+  content: "";
+  display: block;
+  width: 54px;
+  height: 3px;
+  margin-bottom: 16px;
+  background: linear-gradient(90deg, var(--hig-accent), var(--hig-editorial-blue));
+}
+
+.article-page .article-body > .narrative-section h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 220px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--hig-editorial-rule-strong), transparent);
+}
+
+/* A deliberate spotlight treatment every third section breaks up long reading runs. */
+.article-page .article-body > .narrative-section:nth-of-type(3n):not(.narrative-intro-section) {
+  margin: 18px 0;
+  padding: clamp(26px, 3vw, 42px);
+  background: var(--hig-editorial-surface-highlight);
+  border: 1px solid rgba(112, 182, 216, .16);
+  border-left: 3px solid var(--hig-editorial-blue);
+  border-radius: 3px 18px 18px 3px;
+}
+
+.article-page .article-body > .narrative-section h3 {
+  margin-top: 30px;
+  color: var(--hig-editorial-blue);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.18rem, 1.5vw, 1.42rem);
+  font-weight: 600;
+}
+
+/* Reading texture: restrained paragraphs, lists and inline links. */
+.article-page .article-body > .narrative-section p {
+  max-width: 90ch;
+  color: var(--hig-text-primary);
+  line-height: 1.82;
+}
+
+.article-page .article-body > .narrative-section ul,
+.article-page .article-body > .narrative-section ol {
+  max-width: 88ch;
+  padding-left: 1.5em;
+}
+
+.article-page .article-body > .narrative-section li {
+  padding: .22em 0 .22em .25em;
+  line-height: 1.72;
+}
+
+.article-page .article-body > .narrative-section li::marker {
+  color: var(--hig-editorial-blue);
+}
+
+.article-page .article-body > .narrative-section a:not(.timeline-event-link) {
+  text-decoration-color: rgba(112, 182, 216, .48);
+  text-underline-offset: .2em;
+}
+
+/* Pull quotes are independent editorial pauses, not nested cards. */
+.article-page .article-body blockquote {
+  margin: clamp(34px, 4vw, 58px) clamp(8px, 4vw, 64px);
+  padding: 30px clamp(28px, 4vw, 54px);
+  background: var(--hig-editorial-surface-quote);
+  border: 0;
+  border-left: 4px solid var(--hig-editorial-teal);
+  border-radius: 0 18px 18px 0;
+  box-shadow: none;
+}
+
+.article-page .article-body blockquote p {
+  color: var(--hig-text-primary);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.2rem, 1.8vw, 1.65rem);
+  line-height: 1.55;
+}
+
+/* Contents is navigation; comparison is a true two-world contrast. */
+.article-page .article-intro-grid {
+  align-items: stretch;
+  gap: clamp(18px, 2.4vw, 34px);
+  margin: clamp(24px, 3vw, 42px) 0;
+}
+
+.article-page .article-intro-grid > .toc {
+  align-self: stretch;
+  background: linear-gradient(160deg, rgba(17, 47, 66, .88), rgba(8, 25, 39, .74));
+  border: 0;
+  border-left: 3px solid var(--hig-editorial-blue);
+  border-radius: 2px 16px 16px 2px;
+  box-shadow: none;
+  padding: 24px 26px;
+}
+
+.article-page .article-intro-grid .world-compare-section {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.article-page .article-intro-grid .matrix-box.our-reality {
+  background: linear-gradient(145deg, rgba(34, 57, 72, .82), rgba(15, 35, 51, .72));
+  border: 1px solid rgba(145, 178, 201, .22);
+  border-top: 3px solid #91b2c9;
+  border-radius: 3px 14px 14px 14px;
+}
+
+.article-page .article-intro-grid .matrix-box.alt-reality {
+  background: linear-gradient(145deg, rgba(76, 62, 39, .58), rgba(20, 39, 55, .82));
+  border: 1px solid rgba(229, 174, 82, .28);
+  border-top: 3px solid var(--hig-accent);
+  border-radius: 3px 14px 14px 14px;
+}
+
+/* Timeline: numbered-feeling date rail and lighter event entries. */
+.article-page .timeline-stream {
+  margin-top: 28px;
+  padding-left: clamp(28px, 3vw, 42px);
+}
+
+.article-page .timeline-stream::before {
+  left: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--hig-accent), var(--hig-editorial-blue) 65%, transparent);
+}
+
+.article-page .timeline-stream-node,
+.article-page .timeline-stream-node:nth-child(even) {
+  margin-bottom: 14px;
+  padding: 18px 22px;
+  background: rgba(13, 33, 49, .62);
+  border: 0;
+  border-bottom: 1px solid var(--hig-editorial-rule);
+  border-radius: 0 12px 12px 0;
+  box-shadow: none;
+}
+
+.article-page .timeline-stream-node:nth-child(even) {
+  background: rgba(27, 55, 72, .48);
+}
+
+.article-page .timeline-stream-node::before {
+  left: calc(-1 * clamp(28px, 3vw, 42px) - 1px);
+  top: 22px;
+  width: 10px;
+  height: 10px;
+  background: var(--hig-site-background);
+  border: 2px solid var(--hig-editorial-blue);
+  box-shadow: 0 0 0 4px rgba(112, 182, 216, .10);
+}
+
+.article-page .node-year {
+  color: var(--hig-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.article-page .timeline-examine-link {
+  color: var(--hig-editorial-blue);
+}
+
+/* Exploration areas gain separation through whitespace and imagery, not heavy boxes. */
+.article-page .scenario-exploration-footer {
+  margin-top: clamp(48px, 6vw, 84px);
+  padding-top: clamp(28px, 4vw, 54px);
+  border-top: 1px solid var(--hig-editorial-rule-strong);
+}
+
+.article-page .scenario-exploration-footer .exploration-block {
+  margin-bottom: clamp(34px, 4vw, 54px);
+}
+
+.article-page .scenario-exploration-footer .exploration-block > h3 {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hig-editorial-rule);
+  color: var(--hig-accent-hover);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.45rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.article-page .scenario-exploration-footer .explore-card {
+  background: rgba(10, 28, 43, .76);
+  border: 1px solid rgba(145, 178, 201, .18);
+  border-radius: 4px 14px 14px 14px;
+  box-shadow: none;
+}
+
+.article-page .scenario-exploration-footer .explore-card:hover {
+  border-color: var(--hig-editorial-blue);
+  transform: translateY(-3px);
+}
+
+/* Responsive adjustments retain the editorial hierarchy on narrow screens. */
+@media (max-width: 760px) {
+  .article-page .article-body > .narrative-section {
+    padding: 26px 4px;
+  }
+
+  .article-page .article-body > .narrative-intro-section,
+  .article-page .article-body > .narrative-section:nth-of-type(3n):not(.narrative-intro-section) {
+    padding: 24px 20px;
+    border-radius: 3px 14px 14px 3px;
+  }
+
+  .article-page .article-body blockquote {
+    margin: 32px 4px;
+    padding: 24px 22px;
+  }
+
+  .article-page .timeline-event-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .article-page .timeline-examine-link {
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-page .scenario-exploration-footer .explore-card {
+    transition: none;
+  }
+}
+
+
+/* Readability refinement: keep the space artwork around the article, not behind
+   long-form paragraphs. The narrative becomes a calm, high-contrast reading field. */
+.article-page .article-body.narrative-flow {
+  position: relative;
+  padding: clamp(18px, 2.6vw, 38px);
+  background: rgba(5, 18, 30, .94);
+  border: 1px solid rgba(145, 178, 201, .16);
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .34);
+  isolation: isolate;
+}
+
+/* Keep ordinary sections open, but give paragraphs a stable dark reading surface. */
+.article-page .article-body > .narrative-section {
+  background: transparent;
+  color: #f0eee8;
+}
+
+.article-page .article-body > .narrative-section p,
+.article-page .article-body > .narrative-section li {
+  color: #e8e9e7;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .24);
+}
+
+/* A few sections receive a quiet tonal wash, not another framed card. */
+.article-page .article-body > .narrative-section:nth-of-type(3n):not(.narrative-intro-section) {
+  background: linear-gradient(110deg, rgba(28, 62, 80, .48), rgba(11, 29, 44, .16));
+  border-left: 3px solid rgba(112, 182, 216, .72);
+}
+
+.article-page .article-body > .narrative-intro-section {
+  background: linear-gradient(125deg, rgba(25, 57, 76, .92), rgba(9, 26, 40, .88));
+  border: 1px solid rgba(112, 182, 216, .22);
+  border-left: 4px solid var(--hig-accent);
+}
+
+.article-page .article-body > .narrative-section h2 {
+  color: #f4f0e7;
+}
+
+.article-page .article-body > .narrative-section h3 {
+  color: #8bc7e2;
+}
+
+/* Avoid an oversized outer frame on mobile while retaining the opaque reading field. */
+@media (max-width: 760px) {
+  .article-page .article-body.narrative-flow {
+    padding: 12px;
+    background: rgba(5, 18, 30, .96);
+    border-radius: 12px;
+  }
+}
+
+
+/* Balanced light pass: lift the reading surfaces without losing contrast. */
+.article-page .article-body.narrative-flow {
+  background: var(--hig-editorial-reading-field);
+  border-color: rgba(145, 178, 201, .24);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .26);
+}
+
+.article-page .article-body > .narrative-intro-section {
+  background: var(--hig-editorial-lead-surface);
+  border-color: rgba(145, 190, 211, .30);
+}
+
+.article-page .article-body > .narrative-section:nth-of-type(3n):not(.narrative-intro-section) {
+  background: var(--hig-editorial-highlight-surface);
+  border-left-color: rgba(112, 182, 216, .78);
+}
+
+.article-page .article-body blockquote {
+  background: var(--hig-editorial-quote-surface);
+  border-left-color: #69b8b2;
+}
+
+.article-page .article-intro-grid > .toc {
+  background: linear-gradient(160deg, rgba(28, 61, 80, .94), rgba(17, 42, 59, .92));
+}
+
+.article-page .article-intro-grid .matrix-box.our-reality {
+  background: linear-gradient(145deg, rgba(39, 67, 84, .94), rgba(22, 46, 64, .94));
+}
+
+.article-page .article-intro-grid .matrix-box.alt-reality {
+  background: linear-gradient(145deg, rgba(78, 68, 47, .78), rgba(27, 49, 65, .94));
+}
+
+.article-page .timeline-stream-node,
+.article-page .timeline-stream-node:nth-child(even) {
+  background: var(--hig-editorial-timeline-surface);
+}
+
+.article-page .timeline-stream-node:nth-child(even) {
+  background: var(--hig-editorial-timeline-surface-alt);
+}
+
+.article-page .scenario-exploration-footer .explore-card {
+  background: rgba(20, 43, 60, .88);
+}
+
+@media (max-width: 760px) {
+  .article-page .article-body.narrative-flow {
+    background: var(--hig-editorial-reading-field-mobile);
+  }
+}
+
+
+/* ==========================================================================
+   Final editorial refinement — typography, section rhythm and world contrast
+   Shared article stylesheet only. No article-specific page overrides.
+   ========================================================================== */
+
+/* More comfortable line length and a steadier reading measure. */
+.article-page .article-body > .narrative-section p,
+.article-page .article-body > .narrative-section li,
+.article-page .article-body > .narrative-intro-section p {
+  max-width: 78ch;
+  font-size: var(--hig-editorial-body-size);
+  line-height: var(--hig-editorial-body-leading);
+  letter-spacing: .002em;
+}
+
+.article-page .article-body > .narrative-section ul,
+.article-page .article-body > .narrative-section ol {
+  max-width: 76ch;
+}
+
+.article-page .article-body > .narrative-section {
+  padding-top: clamp(34px, 3.8vw, 54px);
+  padding-bottom: clamp(34px, 3.8vw, 54px);
+}
+
+.article-page .article-body > .narrative-section + .narrative-section {
+  margin-top: 4px;
+}
+
+/* Headings become clearer landmarks, with more breathing room below. */
+.article-page .article-body > .narrative-section h2 {
+  margin-bottom: clamp(25px, 2.4vw, 34px);
+  font-size: clamp(1.75rem, 2.55vw, 2.45rem);
+  line-height: 1.14;
+}
+
+.article-page .article-body > .narrative-section h2::after {
+  width: min(100%, 260px);
+  background: var(--hig-editorial-heading-rule);
+}
+
+.article-page .article-body > .narrative-section h3 {
+  margin-top: 34px;
+  margin-bottom: 14px;
+  font-size: clamp(1.22rem, 1.55vw, 1.48rem);
+}
+
+/* Our World and This World become a true side-by-side comparison on wide screens. */
+.article-page .article-intro-grid .compare-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+
+.article-page .article-intro-grid .compare-matrix-grid > .matrix-box {
+  min-width: 0;
+  min-height: 100%;
+  padding: clamp(18px, 1.8vw, 24px);
+  border-radius: 4px 14px 14px 14px;
+}
+
+.article-page .article-intro-grid .matrix-box.our-reality {
+  background: linear-gradient(145deg, rgba(45, 75, 94, .96), rgba(24, 49, 67, .96));
+  border: 1px solid var(--hig-editorial-reality-border);
+  border-top: 4px solid #91b2c9;
+}
+
+.article-page .article-intro-grid .matrix-box.alt-reality {
+  background: linear-gradient(145deg, rgba(79, 69, 48, .82), rgba(34, 53, 68, .96));
+  border: 1px solid var(--hig-editorial-alternate-border);
+  border-top: 4px solid var(--hig-accent);
+}
+
+.article-page .article-intro-grid .matrix-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  font-size: .78rem;
+  letter-spacing: .13em;
+}
+
+.article-page .article-intro-grid .matrix-box.our-reality .matrix-title {
+  color: #c8dce8;
+}
+
+.article-page .article-intro-grid .matrix-box.alt-reality .matrix-title {
+  color: #f0c777;
+}
+
+.article-page .article-intro-grid .matrix-box p {
+  max-width: none;
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+/* Keep comparison readable when the two columns no longer fit. */
+@media (max-width: 760px) {
+  .article-page .article-intro-grid .compare-matrix-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .article-page .article-body > .narrative-section p,
+  .article-page .article-body > .narrative-section li,
+  .article-page .article-body > .narrative-intro-section p {
+    max-width: none;
+    font-size: 1.04rem;
+    line-height: 1.78;
+  }
+
+  .article-page .article-body > .narrative-section {
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+}
+
+
+/* ==========================================================================
+   Editorial finish — wider reading measure, tighter rhythm, clearer sections
+   Shared article styles only. Preserve the established palette and components.
+   ========================================================================== */
+
+/* Widen the text measure modestly so the reading field is used more evenly. */
+.article-page .article-body > .narrative-section p,
+.article-page .article-body > .narrative-section li,
+.article-page .article-body > .narrative-intro-section p {
+  max-width: 88ch;
+}
+
+.article-page .article-body > .narrative-section ul,
+.article-page .article-body > .narrative-section ol {
+  max-width: 84ch;
+}
+
+/* Reduce excess vertical padding without making the article feel compressed. */
+.article-page .article-body > .narrative-section {
+  padding-top: clamp(28px, 3.1vw, 44px);
+  padding-bottom: clamp(28px, 3.1vw, 44px);
+}
+
+.article-page .article-body > .narrative-section h2 {
+  margin-bottom: clamp(22px, 2vw, 29px);
+}
+
+/* Give adjacent sections a more deliberate editorial rhythm.
+   Alternating heading accents distinguish sections without adding more cards. */
+.article-page .article-body > .narrative-section:nth-of-type(even) h2::before {
+  background: linear-gradient(90deg, var(--hig-editorial-blue), var(--hig-accent));
+}
+
+.article-page .article-body > .narrative-section:nth-of-type(odd) h2::before {
+  background: linear-gradient(90deg, var(--hig-accent), var(--hig-editorial-blue));
+}
+
+/* A quiet separator anchors the end of each reading section. */
+.article-page .article-body > .narrative-section:not(:last-child) {
+  border-bottom: 1px solid rgba(145, 178, 201, .20);
+}
+
+/* Keep the same comfortable measure on smaller screens, without overflow. */
+@media (max-width: 760px) {
+  .article-page .article-body > .narrative-section p,
+  .article-page .article-body > .narrative-section li,
+  .article-page .article-body > .narrative-intro-section p,
+  .article-page .article-body > .narrative-section ul,
+  .article-page .article-body > .narrative-section ol {
+    max-width: none;
+  }
+
+  .article-page .article-body > .narrative-section {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+}
+
+
+/* Final width correction — use the available reading panel more effectively. */
+.article-page .article-body > .narrative-section p,
+.article-page .article-body > .narrative-section li,
+.article-page .article-body > .narrative-intro-section p {
+  width: 100%;
+  max-width: 118ch;
+}
+
+.article-page .article-body > .narrative-section ul,
+.article-page .article-body > .narrative-section ol {
+  width: 100%;
+  max-width: 112ch;
+}
+
+@media (max-width: 760px) {
+  .article-page .article-body > .narrative-section p,
+  .article-page .article-body > .narrative-section li,
+  .article-page .article-body > .narrative-intro-section p,
+  .article-page .article-body > .narrative-section ul,
+  .article-page .article-body > .narrative-section ol {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+
+/* Layout correction: keep paragraph edges aligned with the section content. */
+.article-page .article-body > .narrative-section p,
+.article-page .article-body > .narrative-intro-section p,
+.article-page .article-body blockquote p {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 110ch;
+  margin-left: 0;
+  margin-right: auto;
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+}
+
+.article-page .article-body > .narrative-section ul,
+.article-page .article-body > .narrative-section ol {
+  width: 100%;
+  max-width: 106ch;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+/* Remove colored decorative strokes; retain heading typography and spacing. */
+.article-page .article-body > .narrative-section h2::before,
+.article-page .article-body > .narrative-section h2::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+.article-page .article-body > .narrative-section h2 {
+  position: static;
+  padding-bottom: 0;
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .article-page .article-body > .narrative-section p,
+  .article-page .article-body > .narrative-intro-section p,
+  .article-page .article-body blockquote p,
+  .article-page .article-body > .narrative-section ul,
+  .article-page .article-body > .narrative-section ol {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+
+/* ==========================================================================
+   Article reading measure and timeline cards — aligned with the main Timeline
+   ========================================================================== */
+
+/* Give the reading content a larger, symmetrical inset and use the full measure. */
+.article-page .article-body > .narrative-section {
+  padding-left: clamp(30px, 4vw, 66px);
+  padding-right: clamp(30px, 4vw, 66px);
+}
+
+.article-page .article-body > .narrative-section p,
+.article-page .article-body > .narrative-section li,
+.article-page .article-body > .narrative-intro-section p,
+.article-page .article-body blockquote p {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+}
+
+/* Timeline heading and event cards follow the visual language of /timeline. */
+.article-page .world-timeline-section .section-header-line h2 {
+  color: var(--hig-accent);
+}
+
+.article-page .world-timeline-section .timeline-stream {
+  display: grid;
+  gap: .8rem;
+  margin-top: 1.35rem;
+  padding: 0;
+}
+
+.article-page .world-timeline-section .timeline-stream::before,
+.article-page .world-timeline-section .timeline-stream-node::before {
+  display: none;
+  content: none;
+}
+
+.article-page .article-timeline-card {
+  display: block;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 1.2rem clamp(1.25rem, 2.2vw, 1.7rem) 1.3rem;
+  border: 1px solid var(--hig-surface-border);
+  border-left: 2px solid var(--hig-accent-border-strong);
+  border-radius: 5px;
+  background: linear-gradient(115deg, rgba(16, 38, 56, .96), rgba(25, 52, 72, .94));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .13);
+  color: var(--hig-text-primary);
+  text-decoration: none;
+  transition: border-color .2s, background .2s, transform .2s, box-shadow .2s;
+}
+
+.article-page .article-timeline-card:hover,
+.article-page .article-timeline-card:focus-visible {
+  border-color: var(--hig-accent-border-strong);
+  border-left-color: var(--hig-accent-hover);
+  background: linear-gradient(115deg, rgba(25, 52, 72, .98), rgba(25, 52, 72, .98));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+  color: var(--hig-text-primary);
+  text-decoration: none;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.article-page .article-timeline-date {
+  display: block;
+  margin: 0 0 .45rem;
+  color: var(--hig-accent);
+  font-family: var(--font-heading, Georgia, serif);
+  font-size: .92rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: .015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.article-page .article-timeline-title {
+  margin: 0;
+  color: var(--hig-text-primary);
+  font-family: var(--font-heading, Georgia, serif);
+  font-size: clamp(1.2rem, 1.85vw, 1.52rem);
+  font-weight: 600;
+  line-height: 1.28;
+}
+
+.article-page .article-timeline-description {
+  width: 100%;
+  max-width: none;
+  margin: .55rem 0 0;
+  color: var(--hig-text-primary);
+  font-size: .94rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  .article-page .article-body > .narrative-section {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .article-page .article-timeline-card {
+    padding: 1rem 1.1rem 1.1rem;
+  }
+}
+
+/* Article images sit alongside the paragraphs they illustrate. Each section
+   contains its own float, while the text uses the available width naturally. */
+.article-page .article-body > .narrative-section {
+  display: flow-root;
+}
+
+.article-page .article-body > .narrative-section .article-figure.float-right {
+  float: right !important;
+  clear: none !important;
+  width: clamp(240px, 34%, 420px) !important;
+  max-width: 42% !important;
+  margin: 0.25rem 0 1rem 1.5rem !important;
+  break-inside: avoid;
+}
+
+.article-page .article-body > .narrative-section .article-figure.float-right img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .article-page .article-body > .narrative-section .article-figure.float-right {
+    float: none !important;
+    clear: both !important;
+    width: min(100%, 620px) !important;
+    max-width: 100% !important;
+    margin: 1.25rem auto 1.5rem !important;
   }
 }

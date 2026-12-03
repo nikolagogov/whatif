@@ -1,25 +1,81 @@
 ---
+import { ROUTES } from '../../lib/routes';
 import type { ArticleTimelineProps } from '../../types/article';
+import TimelineCards from '../TimelineCards.astro';
+
 type Props = ArticleTimelineProps;
 const { items = [] } = Astro.props;
+
+const timelineCards = items.map((item) => ({
+  id: item.id,
+  date: item.date,
+  title: item.title,
+  description: item.description,
+  articleHref: item.articleHeadingUrl,
+  timelineHref: item.timelineUrl,
+}));
 ---
+
 {items.length > 0 && (
   <section class="world-timeline-section">
-    <div class="section-header-line"><h2>Timeline</h2></div>
-    <div class="timeline-stream">
-      {items.map((item) => (
-        <div class:list={['timeline-stream-node', { 'is-linked': item.targetHeading }]}>
-          <div class="timeline-event-header">
-            <span class="node-year">{item.date}</span>
-            {item.targetHeading ? (
-              <a class="node-event timeline-event-link" href={`#${item.targetHeading}`} data-target-heading={item.targetHeading}>{item.title}</a>
-            ) : (
-              <p class="node-event">{item.title}</p>
-            )}
-          </div>
-          {item.description && <p class="node-desc">{item.description}</p>}
-        </div>
-      ))}
+    <div class="section-header-line">
+      <h2>Timeline</h2>
+      <a class="full-timeline-link" href={ROUTES.timeline} aria-label="Explore the full timeline">
+        Explore Full Timeline
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
+    <TimelineCards items={timelineCards} />
   </section>
 )}
+
+<style>
+  .section-header-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .full-timeline-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 20px;
+    border: 1px solid rgba(217, 179, 111, .55);
+    border-radius: 999px;
+    background: rgba(217, 179, 111, .10);
+    color: var(--hig-article-gold, #e7bd78);
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .035em;
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+  }
+
+  .full-timeline-link:hover {
+    background: rgba(217, 179, 111, .20);
+    border-color: #e7bd78;
+    transform: translateY(-2px);
+  }
+
+  .full-timeline-link span {
+    font-size: 1.1rem;
+    transition: transform .2s ease;
+  }
+
+  .full-timeline-link:hover span {
+    transform: translateX(4px);
+  }
+
+  .full-timeline-link:focus-visible {
+    outline: 2px solid #e7bd78;
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 520px) {
+    .section-header-line { align-items: flex-start; }
+  }
+</style>

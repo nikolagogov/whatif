@@ -27,24 +27,29 @@ divergence:
     later.
 timeline:
 - id: article:society/internet:timeline:1
+  headingId: a-world-before-the-web
   date: '1989'
   title: The Web is never proposed
   description: The system designed to make information sharing between computers simple and universal never emerges.
 - id: article:society/internet:timeline:2
+  headingId: slower-news-deeper-focus
   date: 1990s
   title: Information networks remain fragmented
   description: Commercial online services, telephone networks, television, and private computer systems develop independently.
 - id: article:society/internet:timeline:3
+  headingId: the-cost-of-disconnection
   date: Early 2000s
   title: Global collaboration slows
   description: Scientific research, open-source software, online education, and international communication lack the Web's
     universal platform.
 - id: article:society/internet:timeline:4
+  headingId: what-would-have-replaced-it
   date: 2010s
   title: Alternative digital ecosystems expand
   description: Regional and commercial networks grow, potentially divided by national borders, corporate control, and political
     blocs.
 - id: article:society/internet:timeline:5
+  headingId: the-world-we-have
   date: Present day
   title: A world of information islands
   description: People still communicate through technology, but access to knowledge and global participation remain more fragmented.

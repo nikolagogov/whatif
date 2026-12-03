@@ -40,12 +40,12 @@ timeline:
 - id: western-fleet-320-bc
   date: 321–320 BC
   title: Building the Fleet
-  headingId: 321-320-bc-building-the-fleet
+  headingId: 321320-bc-building-the-fleet
   description: A fleet is assembled to challenge Carthage.
 - id: war-carthage-318-bc
   date: 318–315 BC
   title: The War at Sea
-  headingId: 318-315-bc-the-war-at-sea
+  headingId: 318315-bc-the-war-at-sea
   description: The struggle for control of the western Mediterranean begins.
 - id: mediterranean-transformed
   date: 3rd–2nd centuries BC

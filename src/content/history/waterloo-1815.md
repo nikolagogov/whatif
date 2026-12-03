@@ -24,22 +24,27 @@ divergence:
   alternateOutcome: Napoleon wins Waterloo and remains emperor.
 timeline:
 - id: event-waterloo-victory
+  headingId: june-18-1815-the-battle
   date: '1815-06-18'
   title: Napoleon wins Waterloo
   description: Without the decisive Prussian intervention, the French break Wellington's army.
 - id: event-french-consolidation
+  headingId: the-fortress-empire
   date: '1816'
   title: France consolidates its position
   description: The coalition loses the political leverage needed to impose the historical settlement.
 - id: event-european-order
+  headingId: the-unfinished-vienna
   date: '1820'
   title: A new European order emerges
   description: France becomes the dominant continental power, while Britain remains its principal rival.
 - id: event-succession-question
+  headingId: the-emperors-shadow
   date: 1830s
   title: The succession question
   description: Napoleon's age turns succession and imperial continuity into central political questions.
 - id: event-imperial-decline
+  headingId: a-different-mediterranean
   date: 1850s
   title: The Napoleonic system begins to decline
   description: The empire survives, but its institutions become increasingly difficult to sustain.
@@ -69,6 +74,9 @@ relationships:
 - type: results_in
   from: event-waterloo-victory
   to: event-french-consolidation
+- type: results_in
+  from: event-french-consolidation
+  to: event-european-order
 - type: involves
   from: event-waterloo-victory
   to: person-napoleon-bonaparte

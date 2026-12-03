@@ -32,7 +32,7 @@ const articleSchema = z.object({
   
   timeline: z.array(z.object({
     id: z.string().min(1, 'Timeline events require a stable ID.'),
-    headingId: z.string().optional(),
+    headingId: z.string().min(1, 'Timeline events require a narrative headingId.'),
     date: z.string(),
     title: z.string(),
     description: z.string().optional(),

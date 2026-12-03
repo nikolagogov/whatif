@@ -26,14 +26,17 @@ divergence:
     before European expeditions reach the Americas.
 timeline:
 - id: article:history/aztec-europe:timeline:1
+  headingId: the-crossing
   date: '1519'
   title: The Aztecs Reach Europe
   description: An Aztec expedition crosses the Atlantic and reaches Portugal.
 - id: article:history/aztec-europe:timeline:2
+  headingId: the-meeting-of-two-worlds
   date: '1520'
   title: First Diplomatic Contacts
   description: Aztec envoys establish relations with European rulers.
 - id: article:history/aztec-europe:timeline:3
+  headingId: a-different-colonization
   date: '1521'
   title: A New Atlantic Order Emerges
   description: Contact between the two civilizations reshapes trade and political alliances.

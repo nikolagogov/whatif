@@ -142,6 +142,7 @@ const chains = articleNodes.map((article) => {
 </BaseLayout>
 
 <script>
+  import { formatDisplayDate } from '../lib/date-format.mjs';
   type N = {
     id: string;
     label: string;
@@ -596,7 +597,7 @@ c.edges.forEach((e, index) => {
     });
 
     if (titleEl) titleEl.textContent = active?.label ?? c.title;
-    if (timeEl) timeEl.textContent = active?.time ?? '';
+    if (timeEl) timeEl.textContent = formatDisplayDate(active?.time ?? '');
     if (descriptionEl) descriptionEl.textContent = active?.description ?? '';
 
     if (openStory) {

@@ -1,411 +1,837 @@
-
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import YAML from 'yaml';
+import { formatDisplayDate } from '../lib/date-format.mjs';
 
 const statesDir = join(process.cwd(), 'src', 'data', 'world-states');
 
 const states = readdirSync(statesDir)
   .filter((file) => file.endsWith('.yaml'))
   .map((file) => {
-    const state = YAML.parse(
-      readFileSync(join(statesDir, file), 'utf8'),
-    );
-
+    const state = YAML.parse(readFileSync(join(statesDir, file), 'utf8'));
     return {
       id: state.id,
+      name: state.name ?? state.id,
       worldId: state.worldId,
       divergenceId: state.divergenceId,
-      label: `${state.time?.label ?? state.id} — ${state.description ?? state.id}`,
+      year: state.time?.year,
+      dateLabel: state.time?.label ?? state.id,
+      status: state.status ?? 'UNSPECIFIED',
+      description: state.description ?? '',
+      variables: Array.isArray(state.variables) ? state.variables : [],
     };
   })
-  .filter((state) => state.id && state.worldId && state.divergenceId);
+  .filter((state) => state.id && state.worldId && state.divergenceId)
+  .sort((a, b) => (a.year ?? 0) - (b.year ?? 0));
 
 ---
 
 <BaseLayout
   title="Scenario Branches | Had It Gone"
-  description="Create and explore your own alternate-history branches."
+  description="Build, develop, and compare your own alternate-history branches."
 >
-  <section class="branches-page">
+  <section class="branches-page" id="branchesApp">
     <PageHeader title="Scenario Branches" eyebrow="SCENARIO ENGINE / WORKSPACE" />
     <header class="branches-header">
       <p class="intro">
-        Explore alternative paths from an existing world state.
-        Every branch begins with an explicit assumption.
+        Build an alternative timeline from an existing World State. Define the divergence,
+        add events, and create further branches from any event.
       </p>
+      <p class="session-note">Session workspace · Changes are temporary and disappear when you leave or reload this page.</p>
     </header>
 
-    <section class="branch-panel">
-      <h2>Create a branch</h2>
-      <p class="panel-description">
-        Choose a starting state and define the change you want to explore.
-      </p>
-
-      <form id="branchForm">
-        <label for="branchName">Branch name</label>
-        <input
-          id="branchName"
-          name="branchName"
-          maxlength="100"
-          placeholder="e.g. Alexander turns west in 322 BC"
-          required
-        />
-
-        <label for="parentState">Starting world state</label>
-        <select id="parentState" name="parentState" required>
-          <option value="">Choose a starting state</option>
-          {states.map((state) => (
-            <option
-              value={state.id}
-              data-world={state.worldId}
-              data-divergence={state.divergenceId}
-            >
-              {state.label}
-            </option>
-          ))}
-        </select>
-
-        <label for="assumption">What changes?</label>
-        <textarea
-          id="assumption"
-          name="assumption"
-          rows="5"
-          maxlength="2000"
-          placeholder="Describe one specific change to the starting scenario..."
-          required
-        />
-
-        <p class="form-note">
-          This records your assumption. It does not yet calculate historical
-          consequences or claim that the outcome is proven.
-        </p>
-
-        <button class="create-button" type="submit">
-          Create branch
-        </button>
-        <p id="formStatus" class="form-status" role="status"></p>
+    <section class="setup-panel panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 / ORIGIN</p>
+          <h2>Start a new branch</h2>
+        </div>
+      </div>
+      <form id="rootBranchForm" class="branch-form">
+        <div class="form-grid">
+          <label>
+            <span>Branch name</span>
+            <input id="rootBranchName" maxlength="100" placeholder="e.g. Alexander Goes East" required />
+          </label>
+          <label>
+            <span>Starting World State</span>
+            <select id="rootState" required>
+              <option value="">Choose a starting state</option>
+              {states.map((state) => (
+                <option
+                  value={state.id}
+                  data-world={state.worldId}
+                  data-divergence={state.divergenceId}
+                  data-year={state.year ?? ''}
+                  data-date-label={state.dateLabel}
+                  data-status={state.status}
+                  data-description={state.description}
+                  data-variables={JSON.stringify(state.variables)}
+                >
+                  {state.name} — {formatDisplayDate(state.dateLabel)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div id="originPreview" class="origin-preview" hidden></div>
+        <div class="form-divider"></div>
+        <p class="eyebrow">02 / DIVERGENCE</p>
+        <div class="form-grid">
+          <label>
+            <span>Divergence date / period</span>
+            <input id="rootEventDate" maxlength="80" placeholder="e.g. 323 BC" required />
+          </label>
+          <label>
+            <span>Event title</span>
+            <input id="rootEventTitle" maxlength="140" placeholder="e.g. Alexander chooses to continue east" required />
+          </label>
+        </div>
+        <label>
+          <span>What changes?</span>
+          <textarea id="rootEventDescription" rows="3" maxlength="3000" placeholder="Describe the decision or event that changes the course of history..." required></textarea>
+        </label>
+        <div class="state-change-editor">
+          <p class="eyebrow">INITIAL WORLD STATE CHANGE · OPTIONAL</p>
+          <div class="form-grid">
+            <label><span>Variable / property</span><input id="rootChangeKey" maxlength="120" placeholder="e.g. territorial_control.arabia" /></label>
+            <label><span>New value</span><input id="rootChangeValue" maxlength="500" placeholder="e.g. Macedonian control" /></label>
+          </div>
+          <label><span>Why does it change?</span><input id="rootChangeReason" maxlength="500" placeholder="Explain the consequence" /></label>
+        </div>
+        <p class="form-note">This creates a USER-authored divergence. It does not alter the original World State or assert that its consequences are historically proven.</p>
+        <button class="primary-button" type="submit">Create scenario</button>
+        <p id="rootFormStatus" class="form-status" role="status"></p>
       </form>
     </section>
 
-    <section class="saved-section">
-      <div class="saved-heading">
+    <section class="workspace" id="workspace" hidden>
+      <div class="workspace-top">
         <div>
-          <p class="eyebrow">YOUR WORKSPACE</p>
-          <h2>Your branches</h2>
+          <p class="eyebrow">ACTIVE SCENARIO</p>
+          <h2 id="activeScenarioTitle">—</h2>
+          <p id="activeScenarioMeta" class="muted"></p>
         </div>
-        <span id="branchCount" class="branch-count">0 branches</span>
+        <button id="newRootButton" class="secondary-button" type="button">＋ New scenario</button>
       </div>
 
-      <div id="branchList" class="branch-list">
-        <p class="empty-state">Loading your saved branches…</p>
+      <div class="workspace-grid">
+        <aside class="workspace-panel tree-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">BRANCH TREE</p>
+              <h3>Scenarios</h3>
+            </div>
+            <span id="branchCount" class="count-pill">0</span>
+          </div>
+          <div id="branchTree" class="branch-tree"></div>
+        </aside>
+
+        <section class="workspace-panel timeline-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ALTERNATIVE HISTORY</p>
+              <h3 id="timelineTitle">Timeline</h3>
+            </div>
+            <span class="user-tag">USER SCENARIO</span>
+          </div>
+          <p id="timelineContext" class="muted timeline-context"></p>
+          <div id="eventTimeline" class="event-timeline"></div>
+          <form id="addEventForm" class="add-event-form">
+            <p class="eyebrow">CONTINUE THIS TIMELINE</p>
+            <div class="form-grid">
+              <label>
+                <span>Date / period</span>
+                <input id="eventDate" maxlength="80" placeholder="e.g. 321 BC" required />
+              </label>
+              <label>
+                <span>Event title</span>
+                <input id="eventTitle" maxlength="140" placeholder="A new event..." required />
+              </label>
+            </div>
+            <label>
+              <span>Description</span>
+              <textarea id="eventDescription" rows="3" maxlength="3000" placeholder="What happens next?" required></textarea>
+            </label>
+            <label>
+              <span>Caused by</span>
+              <select id="eventCause" required></select>
+            </label>
+            <div class="state-change-editor">
+              <p class="eyebrow">WORLD STATE CHANGE · OPTIONAL</p>
+              <div class="form-grid">
+                <label><span>Variable / property</span><input id="eventChangeKey" maxlength="120" placeholder="e.g. territorial_control.arabia" /></label>
+                <label><span>New value</span><input id="eventChangeValue" maxlength="500" placeholder="e.g. Macedonian control" /></label>
+              </div>
+              <label><span>Why does it change?</span><input id="eventChangeReason" maxlength="500" placeholder="Explain the consequence of this event" /></label>
+              <p class="form-note">A change updates this scenario only. Other branches remain independent.</p>
+            </div>
+            <button class="primary-button" type="submit">＋ Add event</button>
+            <p id="eventFormStatus" class="form-status" role="status"></p>
+          </form>
+        </section>
+
+        <aside class="workspace-panel inspector-panel">
+          <p class="eyebrow">EVENT INSPECTOR</p>
+          <h3 id="inspectorTitle">Select an event</h3>
+          <p id="inspectorDate" class="muted"></p>
+          <p id="inspectorDescription" class="inspector-description">Choose an event in the timeline to inspect it, edit it, or branch from it.</p>
+          <div id="inspectorActions" class="inspector-actions" hidden>
+            <button id="branchFromEvent" class="secondary-button" type="button">⑂ Branch from this event</button>
+            <button id="editEventButton" class="secondary-button" type="button">Edit event</button>
+          </div>
+          <form id="editEventForm" class="edit-event-form" hidden>
+            <label><span>Date / period</span><input id="editEventDate" maxlength="80" required /></label>
+            <label><span>Title</span><input id="editEventTitle" maxlength="140" required /></label>
+            <label><span>Description</span><textarea id="editEventDescription" rows="4" maxlength="3000" required></textarea></label>
+            <div class="button-row">
+              <button class="primary-button" type="submit">Save changes</button>
+              <button id="cancelEditEvent" class="secondary-button" type="button">Cancel</button>
+            </div>
+          </form>
+          <form id="childBranchForm" class="child-branch-form" hidden>
+            <p class="eyebrow">NEW ALTERNATIVE PATH</p>
+            <p class="muted">The selected event becomes the parent point for this new branch.</p>
+            <label><span>Branch name</span><input id="childBranchName" maxlength="100" placeholder="Name this path" required /></label>
+            <label><span>Divergence date / period</span><input id="childEventDate" maxlength="80" required /></label>
+            <label><span>What changes?</span><input id="childEventTitle" maxlength="140" placeholder="New decision or event" required /></label>
+            <label><span>Description</span><textarea id="childEventDescription" rows="3" maxlength="3000" required></textarea></label>
+            <div class="state-change-editor">
+              <p class="eyebrow">WORLD STATE CHANGE · OPTIONAL</p>
+              <label><span>Variable / property</span><input id="childChangeKey" maxlength="120" placeholder="e.g. territorial_control.arabia" /></label>
+              <label><span>New value</span><input id="childChangeValue" maxlength="500" placeholder="e.g. Independent Arabian states" /></label>
+              <label><span>Why does it change?</span><input id="childChangeReason" maxlength="500" placeholder="Explain the consequence" /></label>
+            </div>
+            <div class="button-row">
+              <button class="primary-button" type="submit">Create child branch</button>
+              <button id="cancelChildBranch" class="secondary-button" type="button">Cancel</button>
+            </div>
+          </form>
+          <div class="inspector-divider"></div>
+          <p class="eyebrow">ORIGIN WORLD STATE</p>
+          <div id="originStateDetails" class="origin-state-details"></div>
+          <div id="effectiveStateDetails" class="origin-state-details effective-state-details"></div>
+        </aside>
       </div>
+      <section class="comparison-panel panel" id="comparisonPanel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">SCENARIO ANALYSIS</p><h3>Compare alternative worlds</h3></div>
+          <span class="user-tag">SESSION ONLY</span>
+        </div>
+        <div class="comparison-controls">
+          <label><span>Scenario A</span><select id="compareA"></select></label>
+          <label><span>Scenario B</span><select id="compareB"></select></label>
+          <button id="compareButton" class="secondary-button" type="button">Compare outcomes</button>
+        </div>
+        <div id="comparisonResults" class="comparison-results" aria-live="polite"><p class="muted">Create at least two scenarios to compare their world states.</p></div>
+      </section>
+    </section>
+
+    <section id="emptyWorkspace" class="empty-workspace">
+      <span class="empty-icon">⑂</span>
+      <h2>Your scenario workspace is empty</h2>
+      <p>Choose an origin and define a divergence to begin building an alternative history.</p>
     </section>
   </section>
 
   <script>
-    type Branch = {
-      id: string;
-      name: string;
-      parentStateId: string;
-      worldId: string;
-      divergenceId: string;
-      assumption: string;
-      createdAt: string;
+    import { formatDisplayDate } from '../lib/date-format.mjs';
+    type WorldVariable = { key: string; value: unknown; status?: string };
+    type StateData = {
+      id: string; name: string; worldId: string; divergenceId: string;
+      year: number | null; dateLabel: string; status: string;
+      description: string; variables: WorldVariable[];
+    };
+    type StateChange = { key: string; value: string; reason: string };
+    type BranchEvent = {
+      id: string; date: string; title: string; description: string;
+      status: 'USER'; causedByEventId: string | null; changes: StateChange[];
+    };
+    type ScenarioBranch = {
+      id: string; name: string; originStateId: string; worldId: string;
+      divergenceId: string; parentBranchId: string | null;
+      parentEventId: string | null; events: BranchEvent[]; createdAt: string;
     };
 
-    const STORAGE_KEY = 'haditgone-scenario-branches-v1';
-    const form = document.querySelector<HTMLFormElement>('#branchForm')!;
-    const nameInput = document.querySelector<HTMLInputElement>('#branchName')!;
-    const stateSelect = document.querySelector<HTMLSelectElement>('#parentState')!;
-    const assumptionInput = document.querySelector<HTMLTextAreaElement>('#assumption')!;
-    const status = document.querySelector<HTMLParagraphElement>('#formStatus')!;
-    const list = document.querySelector<HTMLDivElement>('#branchList')!;
-    const count = document.querySelector<HTMLSpanElement>('#branchCount')!;
+    const rootForm = document.querySelector<HTMLFormElement>('#rootBranchForm')!;
+    const rootState = document.querySelector<HTMLSelectElement>('#rootState')!;
+    const rootPreview = document.querySelector<HTMLDivElement>('#originPreview')!;
+    const workspace = document.querySelector<HTMLElement>('#workspace')!;
+    const emptyWorkspace = document.querySelector<HTMLElement>('#emptyWorkspace')!;
+    const branches: ScenarioBranch[] = [];
+    let activeBranchId: string | null = null;
+    let selectedEventId: string | null = null;
 
-    function loadBranches(): Branch[] {
-      try {
-        const value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-        return Array.isArray(value) ? value : [];
-      } catch {
-        return [];
-      }
+    const rootName = document.querySelector<HTMLInputElement>('#rootBranchName')!;
+    const rootDate = document.querySelector<HTMLInputElement>('#rootEventDate')!;
+    const rootTitle = document.querySelector<HTMLInputElement>('#rootEventTitle')!;
+    const rootDescription = document.querySelector<HTMLTextAreaElement>('#rootEventDescription')!;
+    const rootStatus = document.querySelector<HTMLParagraphElement>('#rootFormStatus')!;
+    const branchTree = document.querySelector<HTMLDivElement>('#branchTree')!;
+    const eventTimeline = document.querySelector<HTMLDivElement>('#eventTimeline')!;
+    const eventCause = document.querySelector<HTMLSelectElement>('#eventCause')!;
+    const addEventForm = document.querySelector<HTMLFormElement>('#addEventForm')!;
+    const eventStatus = document.querySelector<HTMLParagraphElement>('#eventFormStatus')!;
+    const inspectorActions = document.querySelector<HTMLDivElement>('#inspectorActions')!;
+    const editForm = document.querySelector<HTMLFormElement>('#editEventForm')!;
+    const childForm = document.querySelector<HTMLFormElement>('#childBranchForm')!;
+
+    function id() {
+      return `user-${crypto.randomUUID()}`;
     }
 
-    function saveBranches(branches: Branch[]) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(branches));
-    }
-
-    function renderBranches() {
-      const branches = loadBranches();
-      count.textContent = `${branches.length} ${branches.length === 1 ? 'branch' : 'branches'}`;
-      list.replaceChildren();
-
-      if (branches.length === 0) {
-        const empty = document.createElement('p');
-        empty.className = 'empty-state';
-        empty.textContent = 'No branches yet. Create your first alternative path above.';
-        list.append(empty);
-        return;
-      }
-
-      for (const branch of [...branches].reverse()) {
-        const card = document.createElement('article');
-        card.className = 'branch-card';
-
-        const heading = document.createElement('h3');
-        heading.textContent = branch.name;
-
-        const meta = document.createElement('p');
-        meta.className = 'branch-meta';
-        meta.textContent = `Starting state: ${branch.parentStateId}`;
-
-        const assumptionTitle = document.createElement('p');
-        assumptionTitle.className = 'assumption-label';
-        assumptionTitle.textContent = 'ASSUMPTION';
-
-        const assumption = document.createElement('p');
-        assumption.className = 'branch-assumption';
-        assumption.textContent = branch.assumption;
-
-        const footer = document.createElement('div');
-        footer.className = 'branch-card-footer';
-
-        const date = document.createElement('time');
-        date.dateTime = branch.createdAt;
-        date.textContent = new Date(branch.createdAt).toLocaleDateString();
-
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'delete-button';
-        remove.textContent = 'Delete';
-        remove.setAttribute('aria-label', `Delete branch ${branch.name}`);
-
-        remove.addEventListener('click', () => {
-          if (!confirm(`Delete "${branch.name}" from this browser?`)) return;
-          saveBranches(loadBranches().filter((item) => item.id !== branch.id));
-          renderBranches();
-        });
-
-        footer.append(date, remove);
-        card.append(heading, meta, assumptionTitle, assumption, footer);
-        list.append(card);
-      }
-    }
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-
-      const name = nameInput.value.trim();
-      const assumption = assumptionInput.value.trim();
-      const option = stateSelect.selectedOptions[0];
-
-      if (!name || !assumption || !option?.value) {
-        status.textContent = 'Complete all fields before creating a branch.';
-        return;
-      }
-
-      const branch: Branch = {
-        id: crypto.randomUUID(),
-        name,
-        parentStateId: option.value,
+    function getState(option: HTMLOptionElement): StateData {
+      return {
+        id: option.value,
+        name: option.textContent?.split(' — ')[0] ?? option.value,
         worldId: option.dataset.world ?? '',
         divergenceId: option.dataset.divergence ?? '',
-        assumption,
-        createdAt: new Date().toISOString(),
+        year: option.dataset.year ? Number(option.dataset.year) : null,
+        dateLabel: option.dataset.dateLabel ?? '',
+        status: option.dataset.status ?? 'UNSPECIFIED',
+        description: option.dataset.description ?? '',
+        variables: JSON.parse(option.dataset.variables ?? '[]') as WorldVariable[],
       };
+    }
 
-      try {
-        const branches = loadBranches();
-        branches.push(branch);
-        saveBranches(branches);
-        form.reset();
-        status.textContent = 'Branch saved in this browser.';
-        renderBranches();
-      } catch {
-        status.textContent = 'Could not save the branch. Check browser storage settings.';
+    function activeBranch() {
+      return branches.find((branch) => branch.id === activeBranchId) ?? null;
+    }
+
+    function getBranchPath(branch: ScenarioBranch): BranchEvent[] {
+      if (!branch.parentBranchId || !branch.parentEventId) return [...branch.events];
+      const parent = branches.find((item) => item.id === branch.parentBranchId);
+      if (!parent) return [...branch.events];
+      const parentPath = getBranchPath(parent);
+      const parentIndex = parentPath.findIndex((event) => event.id === branch.parentEventId);
+      return [...(parentIndex >= 0 ? parentPath.slice(0, parentIndex + 1) : parentPath), ...branch.events];
+    }
+
+    function getAllBranchPath(branch: ScenarioBranch): BranchEvent[] {
+      return getBranchPath(branch);
+    }
+
+    function flattenValue(value: unknown, prefix = ''): Record<string, string> {
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        return Object.entries(value as Record<string, unknown>).reduce((result, [key, nested]) => {
+          Object.assign(result, flattenValue(nested, prefix ? `${prefix}.${key}` : key));
+          return result;
+        }, {} as Record<string, string>);
       }
+      return prefix ? { [prefix]: typeof value === 'string' ? value : JSON.stringify(value) ?? String(value) } : {};
+    }
+
+    function getEffectiveState(branch: ScenarioBranch): Record<string, string> {
+      const option = rootState.querySelector<HTMLOptionElement>(`option[value="${CSS.escape(branch.originStateId)}"]`);
+      const state = option ? getState(option) : null;
+      const result: Record<string, string> = {};
+      state?.variables.forEach((variable) => Object.assign(result, flattenValue(variable.value, variable.key)));
+      getBranchPath(branch).forEach((event) => event.changes?.forEach((change) => { result[change.key] = change.value; }));
+      return result;
+    }
+
+    function readOptionalChange(keySelector: string, valueSelector: string, reasonSelector: string): StateChange[] {
+      const key = document.querySelector<HTMLInputElement>(keySelector)!.value.trim();
+      const value = document.querySelector<HTMLInputElement>(valueSelector)!.value.trim();
+      const reason = document.querySelector<HTMLInputElement>(reasonSelector)!.value.trim();
+      if (!key && !value && !reason) return [];
+      if (!key || !value) throw new Error('To record a world-state change, enter both its variable and its new value.');
+      return [{ key, value, reason }];
+    }
+
+    function renderComparisonSelectors() {
+      const selects = [document.querySelector<HTMLSelectElement>('#compareA')!, document.querySelector<HTMLSelectElement>('#compareB')!];
+      const previous = selects.map((select) => select.value);
+      selects.forEach((select, index) => {
+        select.replaceChildren();
+        branches.forEach((branch) => {
+          const option = document.createElement('option');
+          option.value = branch.id;
+          option.textContent = branch.name;
+          select.append(option);
+        });
+        if (previous[index] && branches.some((branch) => branch.id === previous[index])) select.value = previous[index];
+        else if (branches[index]) select.value = branches[index].id;
+      });
+      document.querySelector<HTMLButtonElement>('#compareButton')!.disabled = branches.length < 2;
+    }
+
+    function renderComparison() {
+      const results = document.querySelector<HTMLDivElement>('#comparisonResults')!;
+      const a = branches.find((branch) => branch.id === document.querySelector<HTMLSelectElement>('#compareA')!.value);
+      const b = branches.find((branch) => branch.id === document.querySelector<HTMLSelectElement>('#compareB')!.value);
+      results.replaceChildren();
+      if (!a || !b || a.id === b.id) {
+        const note = document.createElement('p');
+        note.className = 'muted';
+        note.textContent = !a || !b ? 'Create at least two scenarios to compare their world states.' : 'Choose two different scenarios to compare their outcomes.';
+        results.append(note);
+        return;
+      }
+      const stateA = getEffectiveState(a);
+      const stateB = getEffectiveState(b);
+      const keys = [...new Set([...Object.keys(stateA), ...Object.keys(stateB)])].sort();
+      const differences = keys.filter((key) => (stateA[key] ?? '—') !== (stateB[key] ?? '—'));
+      const summary = document.createElement('p');
+      summary.className = 'comparison-summary';
+      summary.textContent = `${differences.length} different ${differences.length === 1 ? 'state variable' : 'state variables'} across the two scenario paths.`;
+      results.append(summary);
+      if (!differences.length) {
+        const note = document.createElement('p'); note.className = 'muted'; note.textContent = 'No recorded state differences yet. Add world-state changes to events to distinguish these scenarios.'; results.append(note); return;
+      }
+      const table = document.createElement('div'); table.className = 'comparison-table';
+      const header = document.createElement('div'); header.className = 'comparison-row comparison-header';
+      [ 'Variable', a.name, b.name ].forEach((value) => { const cell = document.createElement('strong'); cell.textContent = value; header.append(cell); });
+      table.append(header);
+      differences.forEach((key) => {
+        const row = document.createElement('div'); row.className = 'comparison-row';
+        [key, stateA[key] ?? 'Not defined', stateB[key] ?? 'Not defined'].forEach((value) => { const cell = document.createElement('span'); cell.textContent = value; row.append(cell); });
+        table.append(row);
+      });
+      results.append(table);
+    }
+
+    function findEvent(branch: ScenarioBranch, eventId: string): BranchEvent | null {
+      return getAllBranchPath(branch).find((event) => event.id === eventId) ?? null;
+    }
+
+    function renderTree() {
+      branchTree.replaceChildren();
+      const roots = branches.filter((branch) => !branch.parentBranchId);
+      const addNode = (branch: ScenarioBranch, depth: number) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `tree-node${branch.id === activeBranchId ? ' is-active' : ''}`;
+        button.style.setProperty('--depth', String(depth));
+        button.textContent = branch.name;
+        button.addEventListener('click', () => {
+          activeBranchId = branch.id;
+          const path = getBranchPath(branch);
+          selectedEventId = path[path.length - 1]?.id ?? null;
+          renderWorkspace();
+        });
+        branchTree.append(button);
+        branches.filter((item) => item.parentBranchId === branch.id).forEach((child) => addNode(child, depth + 1));
+      };
+      roots.forEach((branch) => addNode(branch, 0));
+      document.querySelector('#branchCount')!.textContent = String(branches.length);
+      renderComparisonSelectors();
+    }
+
+    function renderTimeline() {
+      const branch = activeBranch();
+      if (!branch) return;
+      const path = getBranchPath(branch);
+      eventTimeline.replaceChildren();
+
+      path.forEach((event, index) => {
+        const item = document.createElement('article');
+        item.className = `timeline-event${event.id === selectedEventId ? ' is-selected' : ''}`;
+        const select = document.createElement('button');
+        select.type = 'button';
+        select.className = 'timeline-event-select';
+        const date = document.createElement('span');
+        date.className = 'timeline-date';
+        date.textContent = formatDisplayDate(event.date);
+        const title = document.createElement('strong');
+        title.textContent = event.title;
+        const description = document.createElement('span');
+        description.className = 'timeline-description';
+        description.textContent = event.description;
+        const tag = document.createElement('span');
+        tag.className = 'event-origin-tag';
+        tag.textContent = index === 0 && !branch.parentBranchId ? 'DIVERGENCE · USER' : 'USER EVENT';
+        if (event.changes?.length) tag.textContent += ` · ${event.changes.length} STATE CHANGE${event.changes.length > 1 ? 'S' : ''}`;
+        const meta = document.createElement('span');
+        meta.className = 'timeline-event-meta';
+        meta.append(tag);
+        select.append(date, title, description, meta);
+        select.addEventListener('click', () => {
+          selectedEventId = event.id;
+          renderTimeline();
+          renderInspector();
+        });
+        item.append(select);
+        eventTimeline.append(item);
+      });
+
+      const pathEventIds = new Set(path.map((event) => event.id));
+      eventCause.replaceChildren();
+      path.forEach((event) => {
+        const option = document.createElement('option');
+        option.value = event.id;
+        option.textContent = `${formatDisplayDate(event.date)} — ${event.title}`;
+        eventCause.append(option);
+      });
+      if (selectedEventId && pathEventIds.has(selectedEventId)) eventCause.value = selectedEventId;
+      else if (path.length) eventCause.value = path[path.length - 1].id;
+      document.querySelector('#timelineTitle')!.textContent = branch.name;
+      document.querySelector('#timelineContext')!.textContent =
+        branch.parentBranchId ? 'This path inherits the selected history up to its parent event, then diverges.' :
+        'This path begins from the selected canonical World State and follows your user-authored events.';
+    }
+
+    function renderInspector() {
+      const branch = activeBranch();
+      const event = branch && selectedEventId ? findEvent(branch, selectedEventId) : null;
+      const title = document.querySelector('#inspectorTitle')!;
+      const date = document.querySelector('#inspectorDate')!;
+      const description = document.querySelector('#inspectorDescription')!;
+      title.textContent = event?.title ?? 'Select an event';
+      date.textContent = formatDisplayDate(event?.date ?? '');
+      description.textContent = event?.description ?? 'Choose an event in the timeline to inspect it, edit it, or branch from it.';
+      const oldDetails = document.querySelector<HTMLDivElement>('#eventStateDetails');
+      oldDetails?.remove();
+      const oldCause = document.querySelector<HTMLDivElement>('#eventCausalChain');
+      oldCause?.remove();
+      if (event && branch) {
+        const stateDetails = document.createElement('div'); stateDetails.id = 'eventStateDetails'; stateDetails.className = 'event-state-details';
+        const heading = document.createElement('p'); heading.className = 'eyebrow'; heading.textContent = 'WORLD STATE EFFECTS'; stateDetails.append(heading);
+        if (event.changes?.length) event.changes.forEach((change) => {
+          const item = document.createElement('div'); item.className = 'state-effect';
+          const key = document.createElement('strong'); key.textContent = change.key;
+          const value = document.createElement('span'); value.textContent = change.value;
+          item.append(key, value);
+          if (change.reason) { const reason = document.createElement('small'); reason.textContent = change.reason; item.append(reason); }
+          stateDetails.append(item);
+        });
+        else { const none = document.createElement('p'); none.className = 'muted'; none.textContent = 'No explicit world-state change recorded for this event.'; stateDetails.append(none); }
+        inspectorActions.after(stateDetails);
+        const causal = document.createElement('div'); causal.id = 'eventCausalChain'; causal.className = 'event-causal-chain';
+        const causalTitle = document.createElement('p'); causalTitle.className = 'eyebrow'; causalTitle.textContent = 'CAUSAL CHAIN'; causal.append(causalTitle);
+        const path = getBranchPath(branch);
+        const causalPath: BranchEvent[] = [];
+        let cursor: BranchEvent | undefined = event;
+        while (cursor && !causalPath.some((item) => item.id === cursor!.id)) {
+          causalPath.unshift(cursor);
+          cursor = cursor.causedByEventId ? path.find((item) => item.id === cursor!.causedByEventId) : undefined;
+        }
+        causalPath.forEach((item, index) => { const line = document.createElement('div'); line.className = 'causal-step'; line.textContent = `${index + 1}. ${formatDisplayDate(item.date)} — ${item.title}`; causal.append(line); });
+        stateDetails.after(causal);
+      }
+      inspectorActions.hidden = !event;
+      const editButton = document.querySelector<HTMLButtonElement>('#editEventButton')!;
+      editButton.hidden = !event || !branch?.events.some((item) => item.id === event.id);
+      editForm.hidden = true;
+      childForm.hidden = true;
+
+      const state = rootState.querySelector<HTMLOptionElement>(`option[value="${CSS.escape(branch?.originStateId ?? '')}"]`);
+      const stateDetails = document.querySelector<HTMLDivElement>('#originStateDetails')!;
+      stateDetails.replaceChildren();
+      if (state) {
+        const data = getState(state);
+        const name = document.createElement('strong');
+        name.textContent = data.name;
+        const dateLabel = document.createElement('span');
+        dateLabel.className = 'muted';
+        dateLabel.textContent = `${formatDisplayDate(data.dateLabel)} · ${data.status}`;
+        const descriptionText = document.createElement('p');
+        descriptionText.textContent = data.description;
+        stateDetails.append(name, dateLabel, descriptionText);
+        if (data.variables.length) {
+          const variablesTitle = document.createElement('span');
+          variablesTitle.className = 'variables-heading';
+          variablesTitle.textContent = 'Starting variables';
+          stateDetails.append(variablesTitle);
+          data.variables.slice(0, 6).forEach((variable) => {
+            const row = document.createElement('div');
+            row.className = 'variable-row';
+            const key = document.createElement('span');
+            key.textContent = variable.key.replaceAll('_', ' ');
+            const value = document.createElement('span');
+            value.textContent = typeof variable.value === 'string' ? variable.value : (JSON.stringify(variable.value) ?? String(variable.value));
+            row.append(key, value);
+            stateDetails.append(row);
+          });
+        }
+      }
+      const effectiveDetails = document.querySelector<HTMLDivElement>('#effectiveStateDetails')!;
+      effectiveDetails.replaceChildren();
+      const effectiveHeading = document.createElement('span'); effectiveHeading.className = 'variables-heading'; effectiveHeading.textContent = 'Current scenario state'; effectiveDetails.append(effectiveHeading);
+      if (branch) {
+        const effective = getEffectiveState(branch);
+        const entries = Object.entries(effective);
+        if (entries.length) entries.forEach(([key, value]) => {
+          const row = document.createElement('div'); row.className = 'variable-row';
+          const keyNode = document.createElement('span'); keyNode.textContent = key.replaceAll('_', ' ');
+          const valueNode = document.createElement('span'); valueNode.textContent = value;
+          row.append(keyNode, valueNode); effectiveDetails.append(row);
+        });
+        else { const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = 'No structured world-state variables are defined for this origin yet. Add them through event changes.'; effectiveDetails.append(empty); }
+      }
+    }
+
+    function renderWorkspace() {
+      const branch = activeBranch();
+      if (!branch) return;
+      workspace.hidden = false;
+      emptyWorkspace.hidden = true;
+      document.querySelector('#activeScenarioTitle')!.textContent = branch.name;
+      const stateOption = rootState.querySelector<HTMLOptionElement>(`option[value="${CSS.escape(branch.originStateId)}"]`);
+      document.querySelector('#activeScenarioMeta')!.textContent =
+        `${stateOption?.textContent ?? branch.originStateId} · ${branch.parentBranchId ? 'Child branch' : 'Root branch'}`;
+      renderTree();
+      renderTimeline();
+      renderInspector();
+      renderComparison();
+    }
+
+    rootState.addEventListener('change', () => {
+      const option = rootState.selectedOptions[0];
+      if (!option?.value) {
+        rootPreview.hidden = true;
+        rootPreview.replaceChildren();
+        return;
+      }
+      const state = getState(option);
+      rootPreview.hidden = false;
+      rootPreview.replaceChildren();
+      const title = document.createElement('strong');
+      title.textContent = `${state.name} · ${formatDisplayDate(state.dateLabel)}`;
+      const description = document.createElement('p');
+      description.textContent = state.description;
+      const status = document.createElement('span');
+      status.className = 'state-status';
+      status.textContent = `ORIGIN STATUS: ${state.status}`;
+      rootPreview.append(title, description, status);
+      if (!rootDate.value) rootDate.value = state.dateLabel;
     });
 
-    renderBranches();
+    rootForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const option = rootState.selectedOptions[0];
+      if (!option?.value) {
+        rootStatus.textContent = 'Choose a starting World State.';
+        return;
+      }
+      const state = getState(option);
+      let initialChanges: StateChange[];
+      try { initialChanges = readOptionalChange('#rootChangeKey', '#rootChangeValue', '#rootChangeReason'); }
+      catch (error) { rootStatus.textContent = error instanceof Error ? error.message : 'Invalid state change.'; return; }
+      const branch: ScenarioBranch = {
+        id: id(),
+        name: rootName.value.trim(),
+        originStateId: state.id,
+        worldId: state.worldId,
+        divergenceId: state.divergenceId,
+        parentBranchId: null,
+        parentEventId: null,
+        createdAt: new Date().toISOString(),
+        events: [{
+          id: id(),
+          date: rootDate.value.trim(),
+          title: rootTitle.value.trim(),
+          description: rootDescription.value.trim(),
+          status: 'USER',
+          causedByEventId: null,
+          changes: initialChanges,
+        }],
+      };
+      if (!branch.name || !branch.events[0].date || !branch.events[0].title || !branch.events[0].description) {
+        rootStatus.textContent = 'Complete all fields before creating the scenario.';
+        return;
+      }
+      branches.push(branch);
+      activeBranchId = branch.id;
+      selectedEventId = branch.events[0].id;
+      rootForm.reset();
+      rootPreview.hidden = true;
+      rootStatus.textContent = '';
+      renderWorkspace();
+    });
+
+    addEventForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const branch = activeBranch();
+      if (!branch) return;
+      const date = document.querySelector<HTMLInputElement>('#eventDate')!.value.trim();
+      const title = document.querySelector<HTMLInputElement>('#eventTitle')!.value.trim();
+      const description = document.querySelector<HTMLTextAreaElement>('#eventDescription')!.value.trim();
+      const causeId = eventCause.value;
+      if (!date || !title || !description || !causeId) {
+        eventStatus.textContent = 'Complete all event fields and select a cause.';
+        return;
+      }
+      let changes: StateChange[];
+      try { changes = readOptionalChange('#eventChangeKey', '#eventChangeValue', '#eventChangeReason'); }
+      catch (error) { eventStatus.textContent = error instanceof Error ? error.message : 'Invalid state change.'; return; }
+      const newEvent: BranchEvent = { id: id(), date, title, description, status: 'USER', causedByEventId: causeId, changes };
+      branch.events.push(newEvent);
+      selectedEventId = newEvent.id;
+      addEventForm.reset();
+      eventStatus.textContent = changes.length ? 'Event and world-state change added to this branch.' : 'Event added to this branch.';
+      renderWorkspace();
+    });
+
+    document.querySelector('#editEventButton')!.addEventListener('click', () => {
+      const branch = activeBranch();
+      const event = branch && selectedEventId ? findEvent(branch, selectedEventId) : null;
+      if (!branch || !event) return;
+      document.querySelector<HTMLInputElement>('#editEventDate')!.value = event.date;
+      document.querySelector<HTMLInputElement>('#editEventTitle')!.value = event.title;
+      document.querySelector<HTMLTextAreaElement>('#editEventDescription')!.value = event.description;
+      editForm.hidden = false;
+      childForm.hidden = true;
+    });
+
+    editForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const branch = activeBranch();
+      const target = branch && selectedEventId ? findEvent(branch, selectedEventId) : null;
+      if (!branch || !target) return;
+      target.date = document.querySelector<HTMLInputElement>('#editEventDate')!.value.trim();
+      target.title = document.querySelector<HTMLInputElement>('#editEventTitle')!.value.trim();
+      target.description = document.querySelector<HTMLTextAreaElement>('#editEventDescription')!.value.trim();
+      editForm.hidden = true;
+      renderWorkspace();
+    });
+
+    document.querySelector('#cancelEditEvent')!.addEventListener('click', () => { editForm.hidden = true; });
+
+    document.querySelector('#branchFromEvent')!.addEventListener('click', () => {
+      const branch = activeBranch();
+      const event = branch && selectedEventId ? findEvent(branch, selectedEventId) : null;
+      if (!branch || !event) return;
+      childForm.hidden = false;
+      editForm.hidden = true;
+      document.querySelector<HTMLInputElement>('#childEventDate')!.value = event.date;
+      document.querySelector<HTMLInputElement>('#childEventTitle')!.value = '';
+      document.querySelector<HTMLTextAreaElement>('#childEventDescription')!.value = '';
+      document.querySelector<HTMLInputElement>('#childBranchName')!.focus();
+    });
+
+    childForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const parent = activeBranch();
+      const parentEvent = parent && selectedEventId ? findEvent(parent, selectedEventId) : null;
+      if (!parent || !parentEvent) return;
+      let childChanges: StateChange[];
+      try { childChanges = readOptionalChange('#childChangeKey', '#childChangeValue', '#childChangeReason'); }
+      catch (error) { window.alert(error instanceof Error ? error.message : 'Invalid state change.'); return; }
+      const child: ScenarioBranch = {
+        id: id(),
+        name: document.querySelector<HTMLInputElement>('#childBranchName')!.value.trim(),
+        originStateId: parent.originStateId,
+        worldId: parent.worldId,
+        divergenceId: parent.divergenceId,
+        parentBranchId: parent.id,
+        parentEventId: parentEvent.id,
+        createdAt: new Date().toISOString(),
+        events: [{
+          id: id(),
+          date: document.querySelector<HTMLInputElement>('#childEventDate')!.value.trim(),
+          title: document.querySelector<HTMLInputElement>('#childEventTitle')!.value.trim(),
+          description: document.querySelector<HTMLTextAreaElement>('#childEventDescription')!.value.trim(),
+          status: 'USER',
+          causedByEventId: parentEvent.id,
+          changes: childChanges,
+        }],
+      };
+      if (!child.name || !child.events[0].date || !child.events[0].title || !child.events[0].description) return;
+      branches.push(child);
+      activeBranchId = child.id;
+      selectedEventId = child.events[0].id;
+      childForm.reset();
+      childForm.hidden = true;
+      renderWorkspace();
+    });
+
+    document.querySelector('#cancelChildBranch')!.addEventListener('click', () => { childForm.hidden = true; });
+    document.querySelector('#newRootButton')!.addEventListener('click', () => {
+      rootForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      rootName.focus();
+    });
+
+    document.querySelector<HTMLButtonElement>('#compareButton')!.addEventListener('click', renderComparison);
+    document.querySelector<HTMLSelectElement>('#compareA')!.addEventListener('change', renderComparison);
+    document.querySelector<HTMLSelectElement>('#compareB')!.addEventListener('change', renderComparison);
+    renderTree();
   </script>
 
   <style>
-    .branches-page {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 56px 24px 96px;
-    }
+    .branches-page { max-width: 1440px; margin: 0 auto; padding: 48px 24px 96px; }
+    .branches-header { max-width: 820px; margin: 0 0 30px; }
+    .eyebrow { margin: 0 0 9px; color: var(--accent, #b58a52); font-size: .72rem; font-weight: 800; letter-spacing: .14em; }
+    .intro, .muted, .panel-description { color: var(--muted, #9299a4); line-height: 1.65; }
+    .session-note { color: var(--muted, #9299a4); font-size: .82rem; }
+    .panel, .workspace-panel { border: 1px solid var(--border, rgba(255,255,255,.14)); border-radius: 14px; background: var(--surface, rgba(0,0,0,.12)); }
+    .setup-panel { padding: clamp(20px, 3vw, 34px); }
+    .section-heading, .panel-heading, .workspace-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    h2, h3 { margin-top: 0; }
+    .branch-form, .add-event-form, .edit-event-form, .child-branch-form { display: grid; gap: 13px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    label { display: grid; gap: 7px; font-size: .88rem; font-weight: 650; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid var(--border, rgba(255,255,255,.2)); border-radius: 8px; color: inherit; background: var(--background, rgba(0,0,0,.18)); font: inherit; }
+    textarea { resize: vertical; }
+    .form-note, .form-status { color: var(--muted, #9299a4); font-size: .8rem; line-height: 1.55; }
+    .form-divider, .inspector-divider { height: 1px; background: var(--border, rgba(255,255,255,.14)); margin: 12px 0; }
+    .origin-preview { margin: 4px 0 10px; padding: 15px; border: 1px solid var(--border, rgba(255,255,255,.14)); border-radius: 9px; }
+    .origin-preview :global(p) { margin: 7px 0; color: var(--muted, #9299a4); font-size: .88rem; line-height: 1.6; }
+    :global(.state-status), .user-tag, :global(.event-origin-tag) { color: var(--accent, #b58a52); font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
+    .primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 39px; padding: 9px 14px; border-radius: 8px; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+    .primary-button { justify-self: start; border: 0; color: #fff; background: var(--accent, #b58a52); }
+    .secondary-button { border: 1px solid var(--border, rgba(255,255,255,.2)); color: inherit; background: transparent; }
+    .workspace { margin-top: 42px; }
+    .workspace-top { margin-bottom: 20px; }
+    .workspace-top h2 { margin-bottom: 5px; }
+    .workspace-grid { display: grid; grid-template-columns: minmax(190px, .75fr) minmax(320px, 1.5fr) minmax(250px, .9fr); gap: 14px; align-items: start; }
+    .workspace-panel { min-width: 0; padding: 18px; }
+    .panel-heading { align-items: flex-start; margin-bottom: 15px; }
+    .panel-heading h3 { margin: 0; font-size: 1.05rem; }
+    .count-pill { padding: 3px 8px; border-radius: 99px; background: var(--surface-raised, rgba(255,255,255,.08)); font-size: .75rem; }
+    .branch-tree { display: grid; gap: 5px; }
+    .branch-tree :global(.tree-node) { width: 100%; padding: 10px 9px 10px calc(9px + var(--depth,0) * 13px); border: 1px solid transparent; border-radius: 7px; color: inherit; background: transparent; text-align: left; font: inherit; font-size: .82rem; cursor: pointer; overflow-wrap: anywhere; }
+    .branch-tree :global(.tree-node)::before { content: '↳ '; color: var(--accent, #b58a52); }
+    .branch-tree :global(.tree-node.is-active) { border-color: var(--accent, #b58a52); background: rgba(181,138,82,.1); }
+    .timeline-context { margin: -4px 0 18px; font-size: .78rem; }
+    .event-timeline { display: grid; gap: 0; margin-bottom: 20px; }
+    .event-timeline :global(.timeline-event) { position: relative; padding: 0 0 16px 19px; border-left: 1px solid var(--border, rgba(255,255,255,.2)); }
+    .event-timeline :global(.timeline-event:last-child) { border-left-color: transparent; }
+    .event-timeline :global(.timeline-event)::before { content: ''; position: absolute; top: 5px; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted, #9299a4); }
+    .event-timeline :global(.timeline-event.is-selected)::before { background: var(--accent, #b58a52); box-shadow: 0 0 0 4px rgba(181,138,82,.16); }
+    .event-timeline :global(.timeline-event-select) { display: grid; gap: 5px; width: 100%; padding: 0 0 8px; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
+    .event-timeline :global(.timeline-date) { color: var(--accent, #b58a52); font-size: .75rem; font-weight: 750; }
+    .event-timeline :global(.timeline-event-select strong) { font-size: .94rem; }
+    .event-timeline :global(.timeline-description) { color: var(--muted, #9299a4); font-size: .8rem; line-height: 1.5; }
+    .event-timeline :global(.timeline-event-meta) { margin-top: 2px; }
+    .add-event-form { padding-top: 17px; border-top: 1px solid var(--border, rgba(255,255,255,.14)); }
+    .inspector-panel h3 { margin: 0 0 5px; font-size: 1.05rem; }
+    .inspector-description { font-size: .84rem; line-height: 1.6; overflow-wrap: anywhere; }
+    .inspector-actions, .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .inspector-actions .secondary-button, .button-row .secondary-button, .button-row .primary-button { font-size: .76rem; }
+    .origin-state-details { display: grid; gap: 7px; font-size: .8rem; }
+    .origin-state-details :global(p) { margin: 0; color: var(--muted, #9299a4); line-height: 1.55; }
+    .origin-state-details :global(.variables-heading) { margin-top: 7px; color: var(--accent, #b58a52); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+    .origin-state-details :global(.variable-row) { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border, rgba(255,255,255,.1)); font-size: .72rem; }
+    .origin-state-details :global(.variable-row span:first-child) { color: var(--muted, #9299a4); text-transform: capitalize; }
+    .origin-state-details :global(.variable-row span:last-child) { overflow-wrap: anywhere; text-align: right; }
 
-    .branches-header {
-      max-width: 760px;
-      margin-bottom: 40px;
-    }
-
-    .eyebrow {
-      margin: 0 0 12px;
-      color: var(--accent, #b58a52);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-    }
-
-    .branches-header h1 {
-      margin: 0;
-      font-size: clamp(2.4rem, 6vw, 4.2rem);
-      line-height: 1.05;
-    }
-
-    .intro,
-    .panel-description {
-      color: var(--muted, #777);
-      line-height: 1.75;
-    }
-
-    .branch-panel {
-      padding: clamp(22px, 4vw, 38px);
-      border: 1px solid var(--border, #ddd);
-      border-radius: 16px;
-      background: var(--surface, transparent);
-    }
-
-    .branch-panel h2,
-    .saved-heading h2 {
-      margin-top: 0;
-    }
-
-    #branchForm {
-      display: grid;
-      gap: 12px;
-    }
-
-    #branchForm label {
-      margin-top: 8px;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    #branchForm input,
-    #branchForm select,
-    #branchForm textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 13px 14px;
-      border: 1px solid var(--border, #ccc);
-      border-radius: 8px;
-      color: inherit;
-      background: var(--background, transparent);
-      font: inherit;
-    }
-
-    #branchForm textarea {
-      resize: vertical;
-    }
-
-    .form-note,
-    .form-status {
-      color: var(--muted, #777);
-      font-size: 0.85rem;
-      line-height: 1.6;
-    }
-
-    .create-button {
-      justify-self: start;
-      padding: 12px 22px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--accent, #b58a52);
-      color: #fff;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .saved-section {
-      margin-top: 56px;
-    }
-
-    .saved-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-
-    .branch-count,
-    .branch-meta,
-    .branch-card time {
-      color: var(--muted, #777);
-      font-size: 0.85rem;
-    }
-
-    .branch-list {
-      display: grid;
-      gap: 16px;
-    }
-
-    .branch-card {
-      padding: 24px;
-      border: 1px solid var(--border, #ddd);
-      border-radius: 12px;
-    }
-
-    .branch-card h3 {
-      margin: 0 0 8px;
-    }
-
-    .assumption-label {
-      margin-bottom: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      color: var(--accent, #b58a52);
-    }
-
-    .branch-assumption {
-      line-height: 1.7;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .branch-card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-top: 20px;
-    }
-
-    .delete-button {
-      padding: 7px 12px;
-      border: 1px solid var(--border, #ccc);
-      border-radius: 7px;
-      color: inherit;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .empty-state {
-      padding: 28px;
-      border: 1px dashed var(--border, #ccc);
-      border-radius: 12px;
-      color: var(--muted, #777);
-      text-align: center;
-    }
-
-    @media (max-width: 600px) {
-      .branches-page {
-        padding: 36px 16px 64px;
-      }
-
-      .saved-heading {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-    }
+    .state-change-editor { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border, rgba(255,255,255,.14)); border-radius: 9px; background: rgba(0,0,0,.12); }
+    .state-change-editor .eyebrow { margin-bottom: 0; }
+    .comparison-panel { margin-top: 18px; padding: 20px; }
+    .comparison-controls { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 12px; align-items: end; }
+    .comparison-results { margin-top: 18px; }
+    .comparison-summary { color: var(--accent, #b58a52); font-weight: 700; font-size: .88rem; }
+    .comparison-table { display: grid; border: 1px solid var(--border, rgba(255,255,255,.14)); border-radius: 9px; overflow: hidden; }
+    .comparison-row { display: grid; grid-template-columns: minmax(130px,.8fr) repeat(2,minmax(0,1fr)); }
+    .comparison-row > * { min-width: 0; padding: 10px 12px; border-bottom: 1px solid var(--border, rgba(255,255,255,.1)); overflow-wrap: anywhere; font-size: .8rem; }
+    .comparison-row > * + * { border-left: 1px solid var(--border, rgba(255,255,255,.1)); }
+    .comparison-header { background: rgba(255,255,255,.04); }
+    .event-state-details, .event-causal-chain { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--border, rgba(255,255,255,.14)); }
+    .effective-state-details { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--border, rgba(255,255,255,.14)); }
+    .state-effect { display: grid; gap: 4px; padding: 9px 0; border-bottom: 1px solid var(--border, rgba(255,255,255,.08)); font-size: .78rem; }
+    .state-effect span { color: var(--accent, #b58a52); overflow-wrap: anywhere; }
+    .state-effect small { color: var(--muted, #9299a4); line-height: 1.5; }
+    .causal-step { padding: 6px 0 6px 10px; border-left: 2px solid var(--accent, #b58a52); color: var(--muted, #9299a4); font-size: .76rem; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .empty-workspace { margin-top: 22px; padding: 35px 20px; border: 1px dashed var(--border, rgba(255,255,255,.18)); border-radius: 12px; text-align: center; }
+    .empty-workspace p { color: var(--muted, #9299a4); }
+    .empty-icon { color: var(--accent, #b58a52); font-size: 2rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 1050px) { .workspace-grid { grid-template-columns: minmax(180px,.7fr) minmax(300px,1.3fr); } .inspector-panel { grid-column: 1 / -1; } }
+    @media (max-width: 680px) { .branches-page { padding: 32px 15px 65px; } .form-grid, .workspace-grid, .comparison-controls { grid-template-columns: 1fr; } .comparison-row { grid-template-columns: 1fr; } .comparison-row > * + * { border-left: 0; } .workspace-top { align-items: flex-start; flex-direction: column; } .inspector-panel { grid-column: auto; } }
   </style>
 </BaseLayout>

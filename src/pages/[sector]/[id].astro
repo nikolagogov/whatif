@@ -1,3 +1,4 @@
+
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -21,29 +22,23 @@ const { post, sector } = Astro.props;
 const articleContentEntities = await getArticleContentEntities({ ...post, sector });
 const narrativeSections = await Promise.all(articleContentEntities.map(async (entity) => ({
   id: entity.data.id,
+  anchorId: `narrative-section-${entity.data.id}`,
   kind: entity.data.kind,
   Content: (await render(entity)).Content,
 })));
 const { title, description, image, world, divergence } = post.data;
 const allPosts = await getAllArticles();
 const narrativeBody = articleContentEntities.map((entity) => entity.body).join('\n\n');
-const page = buildArticlePageData(post, sector, allPosts, narrativeBody);
+const page = await buildArticlePageData(post, sector, allPosts, narrativeBody);
 ---
 
 <BaseLayout
-
    title={`${title} | Had It Gone`}
-
    description={description}
-
    image={image}
-
    url={page.pageUrl}
-
    type="article"
-
 >
-
    <article class="article-page scenario-experience">
 
       <!-- 1. BREADCRUMBS -->
@@ -69,8 +64,9 @@ const page = buildArticlePageData(post, sector, allPosts, narrativeBody);
       <!-- 4. NARRATIVE -->
 
       <ArticleNarrative>
-         {narrativeSections.map(({ id, kind, Content }) => (
+         {narrativeSections.map(({ id, anchorId, kind, Content }) => (
             <section
+               id={anchorId}
                class={kind === 'intro' ? 'narrative-section narrative-intro-section' : 'narrative-section'}
                data-content-entity-id={id}
             >

@@ -6,9 +6,9 @@
         color-scheme: dark;
         --hig-content-max: var(--hig-page-content-max, 1480px);
         --hig-content-gutter: var(--hig-site-gutter, clamp(16px, 3.8vw, 68px));
-        --hig-gold: var(--hig-card-meta-color, #d6a84f);
-        --hig-muted: var(--hig-card-copy-color, #a4acb7);
-        --hig-line: var(--hig-card-border-color, rgba(205, 215, 226, .13));
+        --hig-gold: var(--hig-card-meta-color, var(--hig-accent));
+        --hig-muted: var(--hig-card-copy-color, var(--hig-text-secondary));
+        --hig-line: var(--hig-card-border-color, var(--hig-surface-border));
       }
 
       html {
@@ -16,7 +16,7 @@
         min-height: 100%;
         /* Reserve scrollbar space from the first paint to prevent viewport-width shifts. */
         scrollbar-gutter: stable;
-        background: #06101b;
+        background: var(--hig-site-background);
       }
 
       body {
@@ -26,7 +26,7 @@
         justify-content: flex-start;
         margin: 0;
         padding: 0;
-        background-color: var(--hig-site-background, #06101b);
+        background-color: var(--hig-site-background, var(--hig-site-background));
         background-image: var(--hig-site-background-overlay), var(--hig-site-background-image);
         background-position: center top;
         background-size: cover;
@@ -82,7 +82,7 @@
       }
 
       .hig-main-nav a {
-        color: #c0c5cd;
+        color: var(--hig-text-secondary);
         text-decoration: none;
         font-size: 16px;
         font-weight: 600;
@@ -93,7 +93,7 @@
 
       .hig-main-nav a:hover,
       .hig-main-nav a.active {
-        color: #f0c777;
+        color: var(--hig-accent-hover);
       }
 
       .hig-header-actions {
@@ -110,7 +110,7 @@
         width: 38px;
         height: 38px;
         padding: 0;
-        color: #c5ccd5;
+        color: var(--hig-text-secondary);
         background: transparent;
         border: 1px solid transparent;
         border-radius: 7px;
@@ -121,7 +121,7 @@
       .hig-search-toggle:hover,
       .hig-menu-toggle:hover,
       .hig-search-toggle[aria-expanded="true"] {
-        color: #f0c777;
+        color: var(--hig-accent-hover);
         background: rgba(255,255,255,.045);
       }
 
@@ -144,7 +144,7 @@
         );
         width: min(440px, calc(100vw - 32px));
         padding: 14px;
-        background: rgba(8, 12, 18, .97);
+        background: rgba(16, 38, 56, .97);
         border: 1px solid var(--hig-line);
         border-top: 0;
         box-shadow: 0 12px 32px rgba(0,0,0,.28);
@@ -159,7 +159,7 @@
         display: none;
         margin-top: 12px;
         padding-top: 8px;
-        border-top: 1px solid rgba(214,168,79,.22);
+        border-top: 1px solid rgba(229,174,82,.22);
       }
       .hig-search-suggestions.has-results { display: block; }
 
@@ -170,7 +170,7 @@
         gap: 12px;
         margin: 0;
         padding: 10px 12px;
-        color: #e9edf3 !important;
+        color: var(--hig-text-primary) !important;
         text-decoration: none !important;
         border: 1px solid transparent;
         border-radius: 6px;
@@ -181,9 +181,9 @@
 
       .hig-search-panel .hig-search-suggestion:hover,
       .hig-search-panel .hig-search-suggestion:focus-visible {
-        background: linear-gradient(100deg, rgba(214,168,79,.10), rgba(214,168,79,.025));
-        border-color: rgba(214,168,79,.20);
-        color: #f0c777 !important;
+        background: linear-gradient(100deg, rgba(229,174,82,.10), rgba(229,174,82,.025));
+        border-color: rgba(229,174,82,.20);
+        color: var(--hig-accent-hover) !important;
         outline: none;
       }
 
@@ -198,7 +198,7 @@
       .hig-search-panel .hig-search-suggestion-sector {
         display: block !important;
         width: 100%;
-        color: #c69b4f !important;
+        color: var(--hig-accent) !important;
         font-size: 9px;
         font-weight: 700;
         letter-spacing: .13em;
@@ -217,7 +217,7 @@
       }
       .hig-search-panel .hig-search-suggestion-arrow {
         display: block !important;
-        color: #c69b4f !important;
+        color: var(--hig-accent) !important;
         font-size: 15px;
         justify-self: end;
         text-decoration: none !important;
@@ -228,15 +228,15 @@
         align-items: center;
         margin-top: 7px;
         padding: 11px 12px 3px;
-        color: #e3bd72 !important;
+        color: var(--hig-accent-hover) !important;
         text-decoration: none !important;
-        border-top: 1px solid rgba(180,195,215,.10);
+        border-top: 1px solid rgba(145,178,201,.10);
         font-size: 11px;
         font-weight: 700;
         letter-spacing: .06em;
         text-transform: uppercase;
       }
-      .hig-search-panel .hig-search-more:hover { color: #fff0c9 !important; }
+      .hig-search-panel .hig-search-more:hover { color: var(--hig-accent-hover) !important; }
 
       @media (max-width: 520px) {
         .hig-search-panel { right: 12px; width: calc(100vw - 24px); }
@@ -253,22 +253,22 @@
         min-width: 0;
         height: 42px;
         padding: 0 12px;
-        color: #eef1f5;
+        color: var(--hig-text-primary);
         background: rgba(255,255,255,.045);
-        border: 1px solid rgba(190,202,218,.2);
+        border: 1px solid var(--hig-surface-border);
         border-radius: 4px;
         font: inherit;
       }
 
       .hig-search-form input:focus {
-        outline: 1px solid rgba(214,168,79,.65);
+        outline: 1px solid var(--hig-accent-border-strong);
       }
 
       .hig-search-form button {
         padding: 0 14px;
-        color: #e5c17c;
+        color: var(--hig-accent-hover);
         background: transparent;
-        border: 1px solid rgba(214,168,79,.42);
+        border: 1px solid var(--hig-accent-border-strong);
         border-radius: 4px;
         font: inherit;
         font-size: 13px;
@@ -307,7 +307,7 @@
       }
 
       .hig-footer-nav a {
-        color: #a4acb7;
+        color: var(--hig-text-secondary);
         text-decoration: none;
         font-size: 14px;
         white-space: nowrap;
@@ -315,7 +315,7 @@
       }
 
       .hig-footer-nav a:hover {
-        color: #e5c17c;
+        color: var(--hig-accent-hover);
       }
 
       .hig-footer-bottom {
@@ -324,7 +324,7 @@
         justify-content: flex-end;
         flex: 0 0 auto;
         gap: 12px;
-        color: #a4acb7;
+        color: var(--hig-text-secondary);
         font-size: 13px;
         white-space: nowrap;
       }
@@ -426,7 +426,7 @@
           flex-direction: column;
           align-items: stretch;
           gap: 0;
-          background: rgba(7,11,16,.97);
+          background: rgba(7,21,34,.97);
           border-bottom: 1px solid var(--hig-line);
         }
 
@@ -436,7 +436,7 @@
 
         .hig-main-nav a {
           padding: 12px 2px;
-          border-bottom: 1px solid rgba(190,202,218,.08);
+          border-bottom: 1px solid rgba(145,178,201,.08);
         }
 
         .hig-menu-toggle {
@@ -515,8 +515,8 @@
 /* When the header reappears while scrolling upward, give it a quiet surface
    so navigation remains legible without visually competing with page content. */
 .hig-site-header.is-scroll-revealed {
-  background: rgba(5, 16, 28, .28) !important;
-  border-bottom: 1px solid rgba(210, 177, 117, .08) !important;
+  background: rgba(7,21,34,.28) !important;
+  border-bottom: 1px solid rgba(229,174,82,.08) !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .045) !important;
   backdrop-filter: blur(3px) saturate(108%) !important;
   -webkit-backdrop-filter: blur(3px) saturate(108%) !important;
@@ -552,7 +552,7 @@
   align-items: center;
   gap: 9px;
   padding: 12px 2px;
-  color: #d0d6df;
+  color: var(--hig-text-secondary);
   background: transparent;
   border: 0;
   font: inherit;
@@ -566,10 +566,10 @@
 .hig-nav-dropdown-toggle:focus-visible,
 .hig-nav-dropdown.is-current > .hig-nav-dropdown-toggle,
 .hig-nav-dropdown.is-open > .hig-nav-dropdown-toggle {
-  color: #f0c777;
+  color: var(--hig-accent-hover);
 }
 .hig-nav-dropdown-toggle:focus-visible {
-  outline: 1px solid rgba(240, 199, 119, .7);
+  outline: 1px solid var(--hig-control-focus);
   outline-offset: 5px;
   border-radius: 2px;
 }
@@ -593,8 +593,8 @@
   min-width: 250px;
   padding: 10px;
   transform: translateX(-50%);
-  background: rgba(7, 18, 30, .94);
-  border: 1px solid rgba(205, 174, 113, .22);
+  background: rgba(7,21,34,.94);
+  border: 1px solid rgba(229,174,82,.22);
   border-radius: 10px;
   box-shadow: 0 16px 38px rgba(0, 0, 0, .28);
   backdrop-filter: blur(12px) saturate(115%);
@@ -607,7 +607,7 @@
 .hig-nav-dropdown-menu a {
   display: block;
   padding: 9px 11px;
-  color: #d1d8e1;
+  color: var(--hig-text-secondary);
   text-decoration: none;
   font-size: 14px;
   line-height: 1.35;
@@ -616,12 +616,12 @@
 }
 .hig-nav-dropdown-menu a:hover,
 .hig-nav-dropdown-menu a:focus-visible {
-  color: #f4cf83;
+  color: var(--hig-accent-hover);
   background: rgba(214, 168, 79, .10);
   outline: none;
 }
 .hig-nav-dropdown-menu .hig-nav-feature-link {
-  color: #f0c777;
+  color: var(--hig-accent-hover);
   font-weight: 700;
   padding-block: 11px;
 }
@@ -644,8 +644,8 @@
 /* Slightly shorter header and a lighter surface when revealed on upward scroll. */
 .hig-site-header.is-scroll-revealed {
   background: rgba(5, 16, 28, .18) !important;
-  border-bottom-color: rgba(210, 177, 117, .07) !important;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, .025) !important;
+  border-bottom-color: rgba(229,174,82,.07) !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,.025) !important;
   backdrop-filter: blur(2px) saturate(105%) !important;
   -webkit-backdrop-filter: blur(2px) saturate(105%) !important;
 }
@@ -669,8 +669,8 @@
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    background: rgba(7, 18, 30, .96);
-    border-bottom: 1px solid rgba(205, 174, 113, .18);
+    background: rgba(7,21,34,.96);
+    border-bottom: 1px solid rgba(229,174,82,.18);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }

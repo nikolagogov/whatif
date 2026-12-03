@@ -48,6 +48,7 @@ const isExploreActive = ['explore', 'timeline', 'branches', 'compare', 'causalit
             </button>
             <div class="hig-nav-dropdown-menu" id="higExploreMenu">
               <a class="hig-nav-feature-link" href="/explore">Worlds</a>
+              <a href={ROUTES.timeline}>Timeline</a>
             </div>
           </div>
         </nav>
@@ -209,15 +210,4 @@ const isExploreActive = ['explore', 'timeline', 'branches', 'compare', 'causalit
         }
       }
 
-      const backToTop = document.getElementById('backToTop');
-
-      if (backToTop) {
-        window.addEventListener('scroll', () => {
-          backToTop.classList.toggle('visible', window.scrollY > 0);
-        }, { passive: true });
-
-        backToTop.addEventListener('click', () => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      }
     </script>

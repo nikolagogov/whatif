@@ -90,6 +90,12 @@ function getUsedIds() {
   if (fs.existsSync(ENTITY_ROOT)) {
     for (const folder of fs.readdirSync(ENTITY_ROOT, { withFileTypes: true })) {
       if (!folder.isDirectory()) continue;
+
+      // Reserve the article ID represented by every Content Entity directory,
+      // including empty/orphaned directories left by interrupted imports.
+      // Otherwise allocateIds() can choose an ID whose directory already exists.
+      if (/^\d{9}$/.test(folder.name)) articleIds.add(folder.name);
+
       const dir = path.join(ENTITY_ROOT, folder.name);
       for (const name of fs.readdirSync(dir)) {
         if (!name.endsWith('.md')) continue;

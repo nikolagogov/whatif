@@ -26,22 +26,27 @@ timeline:
   date: Ancient Mars
   title: Mars retains its oceans and atmosphere
   description: Mars remains warm and wet instead of losing its surface water and thick atmosphere.
+  headingId: mars-retains-oceans
 - id: event-humanity-observes-living-mars
   date: Ancient civilizations
   title: Humanity observes a blue Mars
   description: Mars appears as a visibly active and potentially habitable world in the night sky.
+  headingId: two-worlds-one-sky
 - id: event-mars-space-race
   date: 20th century
   title: The race for Mars
   description: The space age becomes a race to reach and study a living neighbouring world.
+  headingId: the-race-for-mars
 - id: event-mars-research-bases
   date: 1980s
   title: Permanent research bases become possible
   description: Long-term human research presence on Mars becomes conceivable.
+  headingId: mars-research-bases
 - id: event-mars-settlements
   date: 2000s
   title: Human settlements beyond Earth
   description: Humanity may establish its first permanent settlements beyond Earth.
+  headingId: mars-settlements
 entities:
 - id: planet-mars
   type: PLANET

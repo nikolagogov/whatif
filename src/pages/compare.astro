@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader.astro';
 import { getCollection } from 'astro:content';
 import contentGraph from '../data/content-graph.json';
 import YAML from 'yaml';
+import { formatDisplayDate } from '../lib/date-format.mjs';
 
 const collectionNames = ['history', 'science', 'space', 'society'] as const;
 const collections = await Promise.all(collectionNames.map((name) => getCollection(name)));
@@ -98,7 +99,7 @@ const scenarios = articles.map((article) => {
         <details class="comparison-details">
           <summary>Explore timeline and World State data <span>{scenario.timeline.length} events · {scenario.worldStates.length} states</span></summary>
           <div class="detail-grid">
-            <section><h3>Key events in the alternate timeline</h3>{scenario.timeline.length ? <ol class="compare-events">{scenario.timeline.map((event) => <li><time>{event.date}</time><strong>{event.title}</strong><p>{event.description}</p></li>)}</ol> : <p class="unknown">No structured timeline events recorded.</p>}</section>
+            <section><h3>Key events in the alternate timeline</h3>{scenario.timeline.length ? <ol class="compare-events">{scenario.timeline.map((event) => <li><time>{formatDisplayDate(event.date)}</time><strong>{event.title}</strong><p>{event.description}</p></li>)}</ol> : <p class="unknown">No structured timeline events recorded.</p>}</section>
             <section>
               <h3>World State comparison</h3>
               <p class="comparison-method">The historical outcome is summarized above. The structured variables below describe the alternate world only; no historical baseline is inferred where one is not recorded.</p>

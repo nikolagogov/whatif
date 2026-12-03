@@ -1,5 +1,6 @@
 ---
 import { sectorRoute, worldRoute } from '../../lib/routes';
+import { formatDisplayDate } from '../../lib/date-format.mjs';
 import type { ArticleHeroProps } from '../../types/article';
 type Props = ArticleHeroProps;
 const { sector, sectorTitle, world, image, divergence, readingTime, articleId } = Astro.props;
@@ -13,7 +14,7 @@ const { sector, sectorTitle, world, image, divergence, readingTime, articleId } 
     {divergence && (
       <div class="entry-divergence">
         <span class="divergence-label">
-          Turning point{divergence.date ? `: ${divergence.date}` : ''}
+          Turning point{divergence.date ? `: ${formatDisplayDate(divergence.date)}` : ''}
         </span>
         <p>{divergence.title}</p>
       </div>

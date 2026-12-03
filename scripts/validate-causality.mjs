@@ -14,6 +14,7 @@ const PATHS = {
     "data",
     "relationship-types.yaml"
   ),
+  causalRelations: path.join(ROOT, "src", "data", "causal-relations.yaml"),
 };
 
 const errors = [];
@@ -214,6 +215,9 @@ function validate() {
   const registry = YAML.parse(
     fs.readFileSync(PATHS.relationships, "utf8")
   );
+  const causalRegistry = YAML.parse(
+    fs.readFileSync(PATHS.causalRelations, "utf8")
+  );
 
   if (!Array.isArray(graph?.nodes)) {
     throw new Error("Content Graph must contain a nodes array.");
@@ -226,6 +230,12 @@ function validate() {
   if (!Array.isArray(registry?.relationships)) {
     throw new Error(
       'relationship-types.yaml must contain a "relationships" array.'
+    );
+  }
+
+  if (!Array.isArray(causalRegistry?.relations)) {
+    throw new Error(
+      'causal-relations.yaml must contain a "relations" array.'
     );
   }
 
@@ -287,6 +297,45 @@ function validate() {
   const causalEdges = graph.edges.filter((edge) =>
     CAUSAL_TYPES.has(edge?.type)
   );
+
+  // The canonical registry is the source of truth. The graph must contain
+  // exactly the same causal relationships, without omissions or extras.
+  const canonicalById = new Map();
+  for (const relation of causalRegistry.relations) {
+    if (
+      !isNonEmptyString(relation?.id) ||
+      !CAUSAL_TYPES.has(relation?.type) ||
+      !isNonEmptyString(relation?.from) ||
+      !isNonEmptyString(relation?.to)
+    ) {
+      error("Causal relation registry contains an invalid entry.");
+      continue;
+    }
+    if (canonicalById.has(relation.id)) {
+      error(`Duplicate canonical causal relation ID "${relation.id}".`);
+      continue;
+    }
+    canonicalById.set(relation.id, relation);
+  }
+
+  const graphCausalById = new Map(causalEdges.map(edge => [edge.id, edge]));
+  for (const [id, relation] of canonicalById) {
+    const edge = graphCausalById.get(id);
+    if (!edge) {
+      error(`Canonical causal relation "${id}" is missing from the Content Graph.`);
+      continue;
+    }
+    for (const field of ["type", "from", "to"]) {
+      if (edge[field] !== relation[field]) {
+        error(`Causal relation "${id}" differs between registry and Content Graph (${field}).`);
+      }
+    }
+  }
+  for (const id of graphCausalById.keys()) {
+    if (!canonicalById.has(id)) {
+      error(`Content Graph causal edge "${id}" is not declared in causal-relations.yaml.`);
+    }
+  }
 
   // Normalize stored relationships into causal-flow direction:
   // divergence -> event -> transition -> resulting state.

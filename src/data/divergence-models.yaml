@@ -1,0 +1,64 @@
+schemaVersion: 1
+description: >-
+  Editorial classification of the intended outcome model for each Divergence.
+  This registry describes scenario intent; it does not create or imply causal relations.
+modelTypes:
+  EVENT_DRIVEN:
+    description: The explanatory endpoint is a discrete event or event sequence; a persistent World State is not required.
+  STATE_DRIVEN:
+    description: The central counterfactual is a durable condition or configuration of the world.
+  HYBRID:
+    description: A pivotal event develops through a causal sequence into a durable change in the world.
+classifications:
+  - divergenceId: divergence-alexander-survives
+    model: HYBRID
+    rationale: Alexander's survival initiates campaigns and ultimately reshapes the western Mediterranean order.
+    source: src/content/history/alexander-west.md
+  - divergenceId: divergence-alexandria-library-survives
+    model: STATE_DRIVEN
+    rationale: The central counterfactual is the library's continued existence as an institution sustaining scientific knowledge across eras.
+    source: src/content/history/alexandria.md
+  - divergenceId: divergence-aztecs-discover-europe
+    model: HYBRID
+    rationale: The Atlantic crossing develops into diplomatic contact and a different Atlantic order.
+    source: src/content/history/aztec-europe.md
+  - divergenceId: divergence-cuban-crisis-escalates
+    model: HYBRID
+    rationale: The nuclear exchange leads through nuclear winter and southern-hemisphere survival to a different global order.
+    source: src/content/history/cuban-crisis.md
+  - divergenceId: divergence-umayyads-win-tours
+    model: HYBRID
+    rationale: The battle outcome develops into territorial expansion and long-term cultural and political change in Europe.
+    source: src/content/history/islamic-europe.md
+  - divergenceId: divergence-egypt-1798
+    model: HYBRID
+    rationale: The survival of the French fleet enables consolidation in Egypt, a successful Levant campaign, and an eastern empire.
+    source: src/content/history/napoleon-egypt.md
+  - divergenceId: divergence-western-rome-survives
+    model: STATE_DRIVEN
+    rationale: The defining alternate outcome is the durable survival of a reduced Western Roman state as a regional power and cultural anchor.
+    source: src/content/history/rome-never-fell.md
+  - divergenceId: divergence-spanish-armada-lands
+    model: HYBRID
+    rationale: The successful landing leads to Catholic restoration and a lasting change in the balance of power.
+    source: src/content/history/spanish-armada.md
+  - divergenceId: divergence-vienna-falls
+    model: HYBRID
+    rationale: Vienna's capture triggers further Ottoman advance and a changed political and intellectual balance in Central Europe.
+    source: src/content/history/vienna-1683.md
+  - divergenceId: divergence-waterloo-1815
+    model: HYBRID
+    rationale: Napoleon's victory leads to French consolidation, a new European order, and later succession and decline questions.
+    source: src/content/history/waterloo-1815.md
+  - divergenceId: divergence-asteroid-misses-earth
+    model: HYBRID
+    rationale: The missed impact changes ecological dominance and drives a long evolutionary trajectory toward a very different Earth.
+    source: src/content/science/dinosaurs.md
+  - divergenceId: divergence-mars-keeps-oceans
+    model: STATE_DRIVEN
+    rationale: The core counterfactual is Mars remaining warm, water-rich, and potentially habitable over geological time.
+    source: src/content/space/mars.md
+  - divergenceId: divergence-web-never-invented
+    model: STATE_DRIVEN
+    rationale: The central outcome is a persistent world without a universal Web, shaped by fragmented information networks.
+    source: src/content/society/internet.md

@@ -17,6 +17,4 @@ variables:
       mechanization: "Potentially develops earlier"
       knowledge_networks: "Connect the Mediterranean and wider world"
     status: SIMULATED
-causedBy:
-  - alexandria-timeline-5
 evidence: []

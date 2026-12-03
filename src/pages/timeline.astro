@@ -1,163 +1,511 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import { getAllArticles } from '../lib/article/repository';
-import { getAllTimelineEvents } from '../lib/timeline/repository';
+import { getAllTimelineEvents, sortTimelineEvents } from '../lib/timeline/repository';
+import { timelineEraFor } from '../lib/timeline/time.mjs';
+import { formatDisplayDate } from '../lib/date-format.mjs';
 
-const [timelineEvents, articles] = await Promise.all([
-  getAllTimelineEvents(),
-  getAllArticles(),
-]);
+const timelineEvents = await getAllTimelineEvents();
+
+function timelineCenturyFor(value) {
+  if (!value || typeof value !== 'object') return null;
+  if (String(value.precision ?? '').startsWith('deep-time')) return null;
+
+  const year = Number(value.startYear ?? value.year);
+  if (!Number.isFinite(year) || Math.abs(year) > 100000) return null;
+
+  const isBC = year <= 0;
+  const century = isBC ? Math.ceil((1 - year) / 100) : Math.ceil(year / 100);
+  if (!Number.isFinite(century) || century < 1) return null;
+
+  const suffix = century % 100 >= 11 && century % 100 <= 13
+    ? 'th'
+    : century % 10 === 1
+      ? 'st'
+      : century % 10 === 2
+        ? 'nd'
+        : century % 10 === 3
+          ? 'rd'
+          : 'th';
+
+  return {
+    key: `${isBC ? 'bc' : 'ad'}-${century}`,
+    label: `${century}${suffix} century${isBC ? ' BC' : ''}`,
+    order: isBC ? 1 - century * 100 : (century - 1) * 100 + 1,
+  };
+}
 
 const events = [...timelineEvents]
-  .sort((a, b) => a.sortValue - b.sortValue || a.title.localeCompare(b.title))
+  .sort(sortTimelineEvents)
   .map((event) => ({
     ...event,
     article: event.articleGraphId,
     label: event.title,
     timeLabel: event.date,
-    searchText: `${event.title} ${event.date} ${event.description ?? ''} ${event.articleTitle} ${event.world?.name ?? ''}`.toLowerCase(),
+    searchText: `${event.title} ${event.date} ${formatDisplayDate(event.date)} ${event.description ?? ''} ${event.world?.name ?? ''}`.toLowerCase(),
     worldLabel: event.world?.name ?? null,
+    century: timelineCenturyFor(event.time),
+    period: (() => {
+      const era = (() => {
+        const eventYear = Number(event.time?.startYear ?? event.time?.year);
+        return Number.isFinite(eventYear) && eventYear > new Date().getFullYear()
+          ? { key: 'future', label: 'Future', order: Number.MAX_SAFE_INTEGER - 2 }
+          : timelineEraFor(event.time);
+      })();
+      if (era?.key !== 'deep-time') return null;
+      const label = String(event.date ?? '').trim();
+      if (!label) return null;
+      return {
+        key: `deep-period:${label.toLowerCase()}`,
+        label,
+        order: Number.isFinite(event.time?.startYear) ? event.time.startYear : Number.MAX_SAFE_INTEGER,
+      };
+    })(),
+    era: (() => {
+      const eventYear = Number(event.time?.startYear ?? event.time?.year);
+      return Number.isFinite(eventYear) && eventYear > new Date().getFullYear()
+        ? { key: 'future', label: 'Future', order: Number.MAX_SAFE_INTEGER - 2 }
+        : timelineEraFor(event.time);
+    })(),
   }));
 
-const articleOptions = articles
-  .map((article) => ({
-    id: `article:${article.sector}/${article.id}`,
-    title: article.data.title,
-  }))
-  .sort((a, b) => a.title.localeCompare(b.title));
 ---
 
 <BaseLayout
   title="Alternate Timeline | HAD IT GONE"
-  description="Explore the events that shape alternate worlds, ordered through time and linked to their What If scenarios."
+  description="Discover the moments that changed the course of history and the paths the world might have taken."
 >
   <main class="timeline-page">
-    <PageHeader title="Alternate" highlight="Timeline" eyebrow="HAD IT GONE · INTERACTIVE EXPLORATION" />
-    <header class="timeline-hero">
-      <p class="timeline-intro">Follow the turning points, consequences, and distant futures of the worlds that might have been. Every event below comes from the existing HAD IT GONE Content Graph.</p>
-      <div class="timeline-stat-row">
-        <div><strong>{events.length}</strong><span>TIMELINE EVENTS</span></div>
-        <div><strong>{articleOptions.length}</strong><span>WHAT IF STORIES</span></div>
-        <div><strong>{new Set(events.map((event) => event.article).filter(Boolean)).size}</strong><span>SCENARIOS WITH EVENTS</span></div>
-      </div>
-    </header>
-
-    <section class="timeline-explorer" aria-labelledby="timeline-heading">
+    <PageHeader title="Timeline" showBack={false} />
+    <section class="timeline-explorer" aria-label="Timeline explorer">
       <div class="timeline-tools">
-        <label class="timeline-search-label" for="timeline-search">Search events
-          <input id="timeline-search" type="search" placeholder="Search title, date, or scenario…" autocomplete="off" />
+        <label class="timeline-search-label" for="timeline-search">
+          <span class="sr-only">Search the timeline</span>
+          <span class="timeline-search-icon" aria-hidden="true"></span>
+          <input id="timeline-search" type="search" placeholder="Search by event, place, or date…" autocomplete="off" />
         </label>
-        <label for="timeline-scenario">What If scenario
-          <select id="timeline-scenario">
-            <option value="all">All scenarios</option>
-            {articleOptions.map((article) => <option value={article.id}>{article.title}</option>)}
-          </select>
-        </label>
-        <label for="timeline-order">Order
+        <label class="timeline-order-label" for="timeline-order">
+          <span class="sr-only">Display order</span>
           <select id="timeline-order">
             <option value="asc">Earliest first</option>
             <option value="desc">Latest first</option>
           </select>
         </label>
+        <button id="timeline-reset" class="timeline-reset" type="button">Reset</button>
       </div>
 
-      <div class="timeline-results-heading">
-        <div>
-          <p class="eyebrow">THE MANY PATHS OF HISTORY</p>
-          <h2 id="timeline-heading">Events through time</h2>
+      <div class="timeline-groups" id="timeline-groups">
+        <div class="timeline-era-picker" id="timeline-era-picker"></div>
+        <div class="timeline-content-layout" id="timeline-content-layout">
+          <aside class="timeline-century-panel" id="timeline-century-panel" aria-label="Centuries"></aside>
+          <section class="timeline-events-panel" id="timeline-events-panel" aria-live="polite"></section>
         </div>
-        <p id="timeline-count" aria-live="polite">{events.length} events</p>
+        <ol class="timeline-list timeline-source-list" id="timeline-list">
+          {events.map((event) => (
+            <li class="timeline-item" data-timeline-item data-event-id={event.id} data-search={event.searchText} data-sort={event.sortValue} data-precision={event.precision} data-order={event.sourceOrder} data-era-key={event.era?.key ?? ''} data-era-label={event.era?.label ?? ''} data-era-order={event.era?.order ?? ''} data-century-key={(event.period ?? event.century)?.key ?? ''} data-century-label={(event.period ?? event.century)?.label ?? ''} data-century-order={(event.period ?? event.century)?.order ?? ''}>
+              <div class="timeline-date-column"><time class="timeline-event-date">{formatDisplayDate(event.timeLabel)}</time></div>
+              <div class="timeline-marker" aria-hidden="true"><span></span></div>
+              <article class="timeline-event-card">
+                <h3>{event.label}</h3>
+                {event.description && <p class="timeline-event-description">{event.description}</p>}
+                <div class="timeline-event-links">
+                  <a href={event.articleHeadingUrl}>Read article section <span aria-hidden="true">→</span></a>
+                  {event.worldUrl && <a href={event.worldUrl}>Explore the world <span aria-hidden="true">→</span></a>}
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>
       </div>
-
-      <ol class="timeline-list" id="timeline-list">
-        {events.map((event) => (
-          <li class="timeline-item" data-timeline-item data-search={event.searchText} data-article={event.article ?? ''} data-sort={event.sortValue}>
-            <div class="timeline-marker" aria-hidden="true"><span></span></div>
-            <article class="timeline-event-card">
-              <p class="timeline-event-date">{event.timeLabel || 'Date unspecified'}</p>
-              <h3>{event.label}</h3>
-              {event.description && <p class="timeline-event-description">{event.description}</p>}
-              <div class="timeline-event-links">
-                {event.articleUrl && <a href={event.articleUrl}>Read scenario <span aria-hidden="true">→</span></a>}
-                {event.worldUrl && <a href={event.worldUrl}>Explore {event.worldLabel} <span aria-hidden="true">→</span></a>}
-              </div>
-            </article>
-          </li>
-        ))}
-      </ol>
-      <p class="timeline-empty" id="timeline-empty" hidden>No events match those filters. Try another search or choose all scenarios.</p>
+      <p class="timeline-empty" id="timeline-empty" hidden>No moments found. Try a different search.</p>
     </section>
   </main>
 </BaseLayout>
 
 <script>
   const searchInput = document.querySelector<HTMLInputElement>('#timeline-search');
-  const scenarioSelect = document.querySelector<HTMLSelectElement>('#timeline-scenario');
   const orderSelect = document.querySelector<HTMLSelectElement>('#timeline-order');
+  const resetButton = document.querySelector<HTMLButtonElement>('#timeline-reset');
   const list = document.querySelector<HTMLOListElement>('#timeline-list');
-  const count = document.querySelector<HTMLElement>('#timeline-count');
+  const groups = document.querySelector<HTMLElement>('#timeline-groups');
+  const eraPicker = document.querySelector<HTMLElement>('#timeline-era-picker');
+  const centuryPanel = document.querySelector<HTMLElement>('#timeline-century-panel');
+  const eventsPanel = document.querySelector<HTMLElement>('#timeline-events-panel');
   const empty = document.querySelector<HTMLElement>('#timeline-empty');
 
-  if (searchInput && scenarioSelect && orderSelect && list && count && empty) {
+  if (searchInput && orderSelect && resetButton && list && groups && eraPicker && centuryPanel && eventsPanel && empty) {
     const items = Array.from(list.querySelectorAll<HTMLElement>('[data-timeline-item]'));
-    const updateTimeline = () => {
-      const query = searchInput.value.trim().toLowerCase();
-      const selectedArticle = scenarioSelect.value;
-      const direction = orderSelect.value === 'desc' ? -1 : 1;
-      const visible = items.filter((item) => {
-        const matchesQuery = (item.dataset.search ?? '').includes(query);
-        const matchesScenario = selectedArticle === 'all' || item.dataset.article === selectedArticle;
-        return matchesQuery && matchesScenario;
-      });
-      visible.sort((a, b) => {
-        const aSort = Number(a.dataset.sort ?? Number.MAX_SAFE_INTEGER);
-        const bSort = Number(b.dataset.sort ?? Number.MAX_SAFE_INTEGER);
-        return (aSort - bSort) * direction || (a.textContent ?? '').localeCompare(b.textContent ?? '');
-      });
-      items.forEach((item) => { item.hidden = true; });
-      visible.forEach((item) => { item.hidden = false; list.append(item); });
-      count.textContent = `${visible.length} ${visible.length === 1 ? 'event' : 'events'}`;
-      empty.hidden = visible.length !== 0;
+    const unknown = Number.MAX_SAFE_INTEGER;
+    type Entry = { key: string; label: string; order: number; items: HTMLElement[] };
+    let selectedEraKey = '';
+    let selectedCenturyKey = '';
+    const requestedEventId = new URLSearchParams(window.location.search).get('event');
+    const requestedEvent = requestedEventId
+      ? items.find((item) => item.dataset.eventId === requestedEventId)
+      : undefined;
+    if (requestedEvent) {
+      selectedEraKey = requestedEvent.dataset.eraKey ?? '';
+      selectedCenturyKey = requestedEvent.dataset.centuryKey ?? '';
+    }
+
+    const direction = () => orderSelect.value === 'desc' ? -1 : 1;
+    const sortItems = (values: HTMLElement[]) => values.sort((a, b) => {
+      const av = Number(a.dataset.sort ?? unknown), bv = Number(b.dataset.sort ?? unknown);
+      const aUnknown = !Number.isFinite(av) || av >= unknown, bUnknown = !Number.isFinite(bv) || bv >= unknown;
+      if (aUnknown !== bUnknown) return aUnknown ? 1 : -1;
+      if (!aUnknown && av !== bv) return direction() * (av - bv);
+      return Number(a.dataset.order ?? 0) - Number(b.dataset.order ?? 0);
+    });
+    const sortEntries = (values: Entry[]) => values.sort((a, b) => direction() * (a.order - b.order));
+
+    const visibleItems = () => {
+      const terms = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      return sortItems(items.filter((item) => terms.every((term) => (item.dataset.search ?? '').includes(term))));
     };
-    searchInput.addEventListener('input', updateTimeline);
-    scenarioSelect.addEventListener('change', updateTimeline);
-    orderSelect.addEventListener('change', updateTimeline);
-    updateTimeline();
+
+    const groupItems = (values: HTMLElement[], level: 'era' | 'century'): Entry[] => {
+      const map = new Map<string, Entry>();
+      values.forEach((item) => {
+        const key = item.dataset[`${level}Key`] ?? '';
+        const label = item.dataset[`${level}Label`] ?? '';
+        const order = Number(item.dataset[`${level}Order`]);
+        if (!key || !label || !Number.isFinite(order)) return;
+        if (!map.has(key)) map.set(key, { key, label, order, items: [] });
+        map.get(key)!.items.push(item);
+      });
+      return sortEntries([...map.values()]);
+    };
+
+    const button = (label: string, className: string, onClick: () => void) => {
+      const element = document.createElement('button');
+      element.type = 'button';
+      element.className = className;
+      element.textContent = label;
+      element.addEventListener('click', onClick);
+      return element;
+    };
+
+    const makeEventList = (values: HTMLElement[]) => {
+      const eventList = document.createElement('ol');
+      eventList.className = 'timeline-list timeline-event-list';
+      values.forEach((item) => {
+        const date = item.querySelector<HTMLElement>('.timeline-date-column');
+        const card = item.querySelector<HTMLElement>('.timeline-event-card');
+        if (date && card) {
+          const time = date.querySelector('.timeline-event-date');
+          if (time) card.prepend(time);
+          date.remove();
+        }
+        item.classList.remove('is-first-visible', 'is-last-visible');
+        eventList.append(item);
+      });
+      return eventList;
+    };
+
+    const renderEraPicker = (eras: Entry[], selected: Entry | undefined) => {
+      eraPicker.replaceChildren();
+      const nav = document.createElement('nav');
+      nav.className = 'timeline-era-tabs';
+      nav.setAttribute('aria-label', 'Historical eras');
+      eras.forEach((era) => {
+        const option = button(era.label, `timeline-era-tab${era.key === selectedEraKey ? ' is-active' : ''}`, () => {
+          selectedEraKey = era.key;
+          selectedCenturyKey = '';
+          render();
+        });
+        option.setAttribute('aria-current', era.key === selected?.key ? 'page' : 'false');
+        nav.append(option);
+      });
+      eraPicker.append(nav);
+    };
+    const renderCenturyPanel = (era: Entry | undefined) => {
+      centuryPanel.replaceChildren();
+      if (!era) return;
+
+      const buckets = groupItems(era.items, 'century');
+      if (!buckets.length) {
+        const note = document.createElement('p');
+        note.className = 'timeline-panel-note';
+        note.textContent = era.key === 'future' ? 'The future is unwritten.' : 'No dated periods in this era yet.';
+        centuryPanel.append(note);
+        return;
+      }
+      buckets.forEach((century) => {
+        const choice = button('', `timeline-century-choice${century.key === selectedCenturyKey ? ' is-active' : ''}`, () => {
+          selectedCenturyKey = century.key;
+          render();
+        });
+        const label = document.createElement('span');
+        label.textContent = century.label;
+        const count = document.createElement('span');
+        count.className = 'timeline-century-chevron';
+        count.textContent = '›';
+        count.setAttribute('aria-hidden', 'true');
+        choice.append(label, count);
+        centuryPanel.append(choice);
+      });
+
+    };
+
+    const renderEventsPanel = (era: Entry | undefined) => {
+      eventsPanel.replaceChildren();
+      if (!era) return;
+
+      const heading = document.createElement('header');
+      heading.className = 'timeline-events-heading';
+      const title = document.createElement('h2');
+      const periods = groupItems(era.items, 'century');
+      const selected = periods.find((entry) => entry.key === selectedCenturyKey);
+      title.textContent = selected?.label ?? 'Explore the timeline';
+      heading.append(title);
+      eventsPanel.append(heading);
+
+      if (!selected) {
+        const prompt = document.createElement('p');
+        prompt.className = 'timeline-selection-prompt';
+        prompt.textContent = era.key === 'future'
+          ? 'There are no recorded events in the future yet.'
+          : 'Choose a period on the left to explore its events.';
+        eventsPanel.append(prompt);
+        return;
+      }
+
+      const eventItems = sortItems([...selected.items]);
+      if (eventItems.length) {
+        eventsPanel.append(makeEventList(eventItems));
+      } else {
+        const note = document.createElement('p');
+        note.className = 'timeline-selection-prompt';
+        note.textContent = 'No events in this period yet.';
+        eventsPanel.append(note);
+      }
+    };
+    const render = () => {
+      const visible = visibleItems();
+      const eras = groupItems(visible, 'era');
+      if (!searchInput.value.trim() && !eras.some((era) => era.key === 'future')) {
+        eras.push({ key: 'future', label: 'Future', order: Number.MAX_SAFE_INTEGER - 2, items: [] });
+        sortEntries(eras);
+      }
+      if (!eras.some((era) => era.key === selectedEraKey)) {
+        selectedEraKey = eras[0]?.key ?? '';
+        selectedCenturyKey = '';
+      }
+      const selectedEra = eras.find((era) => era.key === selectedEraKey);
+      if (selectedEra && selectedCenturyKey && !groupItems(selectedEra.items, 'century').some((century) => century.key === selectedCenturyKey)) {
+        selectedCenturyKey = '';
+      }
+      renderEraPicker(eras, selectedEra);
+      renderCenturyPanel(selectedEra);
+      renderEventsPanel(selectedEra);
+      empty.hidden = visible.length > 0;
+      groups.classList.toggle('has-selection', Boolean(selectedEra));
+    };
+
+    searchInput.addEventListener('input', () => {
+      selectedCenturyKey = '';
+      render();
+    });
+    orderSelect.addEventListener('change', render);
+    resetButton.addEventListener('click', () => {
+      searchInput.value = '';
+      orderSelect.value = 'asc';
+      selectedCenturyKey = '';
+      render();
+      searchInput.focus();
+    });
+    render();
+    if (requestedEvent) {
+      window.requestAnimationFrame(() => {
+        requestedEvent.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
   }
 </script>
 
 <style>
-  .timeline-page { max-width: 1180px; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
-  .timeline-hero { padding: 0 0 2.5rem; border-bottom: 1px solid var(--border-color, #ddd); }
-  .eyebrow { margin: 0 0 .75rem; color: var(--accent, #b66b45); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-  .timeline-intro { max-width: 760px; margin: 1.5rem 0 0; color: var(--text-secondary, #666); font-size: 1.1rem; line-height: 1.75; }
-  .timeline-stat-row { display: flex; flex-wrap: wrap; gap: 2rem 3.5rem; margin-top: 2.5rem; }
-  .timeline-stat-row div { display: grid; gap: .3rem; }
-  .timeline-stat-row strong { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
-  .timeline-stat-row span { color: var(--text-secondary, #777); font-size: .68rem; letter-spacing: .1em; }
-  .timeline-explorer { padding-top: 2.5rem; }
-  .timeline-tools { display: grid; grid-template-columns: minmax(220px, 1.6fr) minmax(220px, 1fr) minmax(160px, .6fr); gap: 1rem; padding: 1.25rem; border: 1px solid var(--border-color, #ddd); border-radius: 14px; background: var(--surface, transparent); }
-  .timeline-tools label { display: grid; align-content: start; gap: .55rem; color: var(--text-secondary, #666); font-size: .78rem; font-weight: 600; }
-  .timeline-tools input, .timeline-tools select { width: 100%; min-height: 46px; padding: .7rem .8rem; border: 1px solid var(--border-color, #ccc); border-radius: 8px; background: var(--background, #fff); color: var(--text-color, #222); font: inherit; font-size: .9rem; }
-  .timeline-results-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin: 3rem 0 1.5rem; }
-  .timeline-results-heading h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.4rem); letter-spacing: -.035em; }
-  #timeline-count { margin: 0 0 .2rem; color: var(--text-secondary, #777); font-size: .85rem; }
-  .timeline-list { list-style: none; margin: 0; padding: 0; }
-  .timeline-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 1rem; min-height: 150px; }
-  .timeline-item[hidden] { display: none; }
-  .timeline-marker { position: relative; display: flex; justify-content: center; }
-  .timeline-marker::before { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border-color, #ddd); content: ''; }
-  .timeline-item:first-child .timeline-marker::before { top: 1.25rem; }
-  .timeline-item:last-child .timeline-marker::before { bottom: calc(100% - 1.25rem); }
-  .timeline-marker span { position: relative; z-index: 1; width: 12px; height: 12px; margin-top: 1.2rem; border: 3px solid var(--background, #fff); border-radius: 50%; background: var(--accent, #b66b45); box-shadow: 0 0 0 1px var(--accent, #b66b45); }
-  .timeline-event-card { margin-bottom: 1rem; padding: 1.25rem 1.5rem 1.4rem; border: 1px solid var(--border-color, #ddd); border-radius: 12px; background: var(--surface, transparent); }
-  .timeline-event-date { margin: 0 0 .5rem; color: var(--accent, #b66b45); font-size: .78rem; font-weight: 700; letter-spacing: .035em; }
-  .timeline-event-card h3 { margin: 0; font-size: 1.2rem; line-height: 1.35; }
-  .timeline-event-description { max-width: 780px; margin: .65rem 0 0; color: var(--text-secondary, #666); line-height: 1.7; }
-  .timeline-event-links { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; margin-top: 1rem; }
-  .timeline-event-links a { color: var(--accent, #b66b45); font-size: .83rem; font-weight: 700; text-decoration: none; }
-  .timeline-event-links a:hover { text-decoration: underline; }
-  .timeline-empty { padding: 2rem; border: 1px dashed var(--border-color, #ddd); border-radius: 12px; color: var(--text-secondary, #666); text-align: center; }
-  @media (max-width: 760px) { .timeline-page { padding: 1.5rem 1rem 3rem; } .timeline-tools { grid-template-columns: 1fr; } .timeline-results-heading { align-items: start; } .timeline-event-card { padding: 1rem; } }
+  /* Timeline — editorial atlas direction. Structure and behavior remain unchanged. */
+  .timeline-page { min-width: 0; }
+  .timeline-explorer { padding: 0; }
+
+  .timeline-tools {
+    display: grid;
+    grid-template-columns: minmax(220px,1fr) 180px auto;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1.35rem;
+    padding: .55rem;
+    border: 1px solid var(--hig-surface-border);
+    border-radius: 4px;
+    background: rgba(16,38,56,.92);
+    backdrop-filter: blur(16px);
+  }
+  .timeline-search-label { position: relative; display: block; min-width: 0; }
+  .timeline-search-label input {
+    display: block; width: 100%; min-height: 46px;
+    padding: .7rem 1rem .7rem 2.8rem;
+    border: 1px solid var(--hig-surface-border); border-radius: 2px;
+    outline: none; background: rgba(16,38,56,.88); color: var(--hig-text-primary);
+    font: inherit; font-size: .9rem;
+  }
+  .timeline-search-label input::placeholder { color: var(--hig-text-secondary); }
+  .timeline-search-label input:focus { border-color: var(--hig-control-focus); box-shadow: 0 0 0 2px rgba(229,174,82,.16); }
+  .timeline-search-icon {
+    position: absolute; z-index: 1; left: 1rem; top: 50%;
+    width: 14px; height: 14px; transform: translateY(-58%);
+    border: 1.6px solid var(--hig-text-primary); border-radius: 50%; pointer-events: none;
+  }
+  .timeline-search-icon::after {
+    position: absolute; right: -5px; bottom: -3px; width: 7px; height: 1.6px;
+    transform: rotate(48deg); background: var(--hig-text-primary); content: '';
+  }
+  .timeline-order-label select {
+    width: 100%; min-height: 46px; padding: .65rem 2.1rem .65rem .9rem;
+    border: 1px solid var(--hig-surface-border); border-radius: 2px; appearance: none;
+    background: rgba(16,38,56,.88) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23cbd5df' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .8rem center;
+    color: var(--hig-text-primary); font: inherit; font-size: .87rem; cursor: pointer;
+  }
+  .timeline-reset {
+    min-height: 46px; padding: .55rem 1rem; border: 1px solid var(--hig-accent-border-strong);
+    border-radius: 2px; background: rgba(229,174,82,.08); color: var(--hig-accent);
+    font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+    transition: background .2s,border-color .2s,color .2s;
+  }
+  .timeline-reset:hover { border-color: var(--hig-accent-hover); background: rgba(229,174,82,.16); color: var(--hig-text-primary); }
+
+  .timeline-groups { min-width: 0; }
+  .timeline-era-picker { position: relative; z-index: 5; margin: 0 0 1.45rem; }
+  :global(.timeline-era-tabs) {
+    display: flex; align-items: stretch; gap: 0; width: 100%; overflow-x: auto;
+    padding: .25rem 0 0; border: 0; border-bottom: 1px solid var(--hig-surface-border-strong);
+    border-radius: 0; background: rgba(16,38,56,.92); backdrop-filter: blur(14px);
+    scrollbar-width: thin; scrollbar-color: rgba(229,174,82,.42) transparent;
+  }
+  :global(.timeline-era-tab) {
+    position: relative; flex: 1 0 auto; min-height: 54px; padding: .75rem 1rem;
+    border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+    background: transparent; color: var(--hig-text-primary);
+    font-family: var(--font-heading,Georgia,serif);
+    font-size: clamp(.95rem,1.25vw,1.12rem); white-space: nowrap;
+    cursor: pointer; transition: color .2s,background .2s,border-color .2s;
+  }
+  :global(.timeline-era-tab:hover) { color: var(--hig-text-primary); background: rgba(229,174,82,.06); }
+  :global(.timeline-era-tab.is-active) {
+    border-bottom-color: var(--hig-accent); background: linear-gradient(180deg,rgba(229,174,82,.14),rgba(229,174,82,.035));
+    color: var(--hig-text-primary);
+  }
+  :global(.timeline-era-tab.is-active)::after {
+    position: absolute; bottom: -4px; left: 50%; width: 6px; height: 6px;
+    transform: translateX(-50%) rotate(45deg); background: var(--hig-accent); content: '';
+  }
+
+  .timeline-content-layout {
+    display: grid; grid-template-columns: minmax(250px,.72fr) minmax(0,1.7fr);
+    gap: clamp(1.5rem,3.2vw,2.8rem); align-items: stretch;
+  }
+  .timeline-century-panel {
+    position: relative; min-width: 0; padding: .25rem 1rem .5rem .15rem;
+    border: 0; border-right: 1px solid var(--hig-surface-border);
+    border-radius: 0; background: linear-gradient(90deg,rgba(16,38,56,.78),rgba(25,52,72,.42)); backdrop-filter: blur(12px);
+  }
+  .timeline-century-panel::before {
+    position: absolute; top: .8rem; bottom: .8rem; left: .2rem; width: 1px;
+    background: linear-gradient(180deg,transparent,var(--hig-surface-border-strong) 12%,rgba(145,178,201,.14) 88%,transparent);
+    content: '';
+  }
+  :global(.timeline-century-choice) {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    gap: .8rem; width: 100%; min-height: 54px; margin: 0; padding: .7rem .8rem .7rem 1.25rem;
+    border: 0; border-bottom: 1px solid rgba(145,178,201,.18); border-radius: 0;
+    background: transparent; color: var(--hig-accent);
+    font-family: var(--font-heading,Georgia,serif);
+    font-size: clamp(1rem,1.35vw,1.18rem); text-align: left; cursor: pointer;
+    transition: background .2s,color .2s,border-color .2s;
+  }
+  :global(.timeline-century-choice)::before {
+    position: absolute; left: -.035rem; top: 50%; width: 6px; height: 6px;
+    transform: translateY(-50%); border: 1px solid var(--hig-surface-border-strong); border-radius: 50%;
+    background: var(--hig-surface-secondary); box-shadow: 0 0 0 2px rgba(145,178,201,.08); content: '';
+  }
+  :global(.timeline-century-choice:hover),
+  :global(.timeline-century-choice.is-active) {
+    border-bottom-color: var(--hig-accent-border-strong);
+    background: linear-gradient(90deg,var(--hig-surface-border),rgba(229,174,82,.025));
+    color: var(--hig-text-primary);
+  }
+  :global(.timeline-century-choice.is-active)::before {
+    background: var(--hig-accent); box-shadow: 0 0 0 4px rgba(229,174,82,.16),0 0 14px var(--hig-accent-border-strong);
+  }
+  :global(.timeline-century-chevron) { color: var(--hig-accent); font-family: sans-serif; font-size: 1.35rem; }
+  .timeline-panel-note { padding: .8rem 1rem; color: var(--hig-text-primary); font-size: .9rem; line-height: 1.6; }
+
+  .timeline-events-panel {
+    min-width: 0; padding: .25rem .2rem .6rem .15rem;
+    border: 0; border-radius: 0; background: transparent; backdrop-filter: none;
+  }
+  .timeline-events-heading { margin: 0 0 1.15rem; padding: .15rem 0 .85rem; border-bottom: 1px solid var(--hig-surface-border-strong); }
+  :global(.timeline-events-heading h2) {
+    margin: 0; color: var(--hig-text-primary); font-family: var(--font-heading,Georgia,serif);
+    font-size: clamp(1.7rem,2.8vw,2.35rem); font-weight: 500; line-height: 1.12;
+    letter-spacing: -.025em;
+  }
+  .timeline-selection-prompt {
+    max-width: 620px; margin: 1rem 0; padding: .9rem 1rem;
+    border-left: 2px solid var(--hig-accent-border-strong); background: rgba(16,38,56,.88);
+    color: var(--hig-text-primary); font-size: .95rem; line-height: 1.65; backdrop-filter: blur(10px);
+  }
+  :global(.timeline-list) { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  :global(.timeline-event-list) { gap: .8rem; }
+  :global(.timeline-item) { min-width: 0; }
+  :global(.timeline-event-card) {
+    position: relative; min-width: 0; padding: 1.15rem 1.4rem 1.25rem 1.5rem;
+    border: 1px solid var(--hig-surface-border); border-left: 2px solid var(--hig-accent-border-strong);
+    border-radius: 5px; background: linear-gradient(115deg,rgba(16,38,56,.96),rgba(25,52,72,.94));
+    box-shadow: 0 8px 24px rgba(0,0,0,.13); backdrop-filter: blur(12px);
+    transition: border-color .2s,background .2s,transform .2s,box-shadow .2s;
+  }
+  :global(.timeline-event-card)::before {
+    position: absolute; top: 1.65rem; left: 0; width: 6px; height: 6px;
+    transform: translate(-50%,-50%); border-radius: 50%; background: var(--hig-accent);
+    box-shadow: 0 0 0 3px rgba(145,178,201,.10); content: '';
+  }
+  :global(.timeline-event-card:hover) {
+    border-color: var(--hig-accent-border-strong); border-left-color: var(--hig-accent-hover);
+    background: linear-gradient(115deg,rgba(25,52,72,.98),rgba(25,52,72,.98));
+    box-shadow: 0 12px 28px rgba(0,0,0,.2); transform: translateY(-1px);
+  }
+  :global(.timeline-event-date) {
+    display: block; margin: 0 0 .45rem; color: var(--hig-accent);
+    font-family: var(--font-heading,Georgia,serif); font-size: .92rem;
+    font-style: italic; font-weight: 600; letter-spacing: .015em;
+  }
+  :global(.timeline-event-card h3) {
+    margin: 0; color: var(--hig-text-primary); font-family: var(--font-heading,Georgia,serif);
+    font-size: clamp(1.2rem,1.85vw,1.52rem); font-weight: 600; line-height: 1.28;
+  }
+  :global(.timeline-event-description) { max-width: 850px; margin: .55rem 0 0; color: var(--hig-text-primary); font-size: .94rem; line-height: 1.65; }
+  :global(.timeline-event-links) { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; margin-top: .9rem; }
+  :global(.timeline-event-links a) { color: var(--hig-accent); font-size: .8rem; font-weight: 700; text-decoration: none; }
+  :global(.timeline-event-links a:hover) { color: var(--hig-text-primary); text-decoration: underline; }
+  .timeline-source-list { display: none !important; }
+  .timeline-empty { margin: 1.5rem auto; color: var(--hig-text-primary); text-align: center; }
+  .timeline-empty[hidden] { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+  @media (max-width: 760px) {
+    .timeline-tools { grid-template-columns: minmax(0,1fr) 150px; }
+    .timeline-search-label { grid-column: 1 / -1; }
+    .timeline-content-layout { grid-template-columns: minmax(0,1fr); gap: 1.1rem; }
+    .timeline-century-panel { padding: .25rem .2rem .6rem; border-right: 0; border-bottom: 1px solid var(--hig-surface-border); }
+    .timeline-century-panel::before { top: .5rem; bottom: .5rem; }
+    .timeline-events-panel { padding: .25rem 0 .6rem; }
+  }
+  @media (max-width: 430px) {
+    .timeline-tools { grid-template-columns: minmax(0,1fr) auto; gap: .4rem; padding: .4rem; }
+    .timeline-order-label { grid-column: 1 / -1; }
+    .timeline-reset { min-height: 42px; }
+    :global(.timeline-century-choice) { min-height: 48px; }
+    :global(.timeline-event-card) { padding: .9rem .85rem 1rem 1.15rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
 </style>

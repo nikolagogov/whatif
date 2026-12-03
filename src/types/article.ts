@@ -11,7 +11,8 @@ export type SectorArticle = ArticleEntry & { sector: ArticleSector };
 
 /** A timeline record after its optional narrative heading has been resolved. */
 export type ArticleTimelineItem = ArticleData['timeline'][number] & {
-  targetHeading: string | null;
+  articleHeadingUrl: string;
+  timelineUrl: string;
 };
 
 export type ArticleEntity = ArticleData['entities'][number];

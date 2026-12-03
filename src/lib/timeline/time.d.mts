@@ -9,3 +9,12 @@ export interface NormalizedTimelineTime {
 export function normalizeTime(value: unknown): NormalizedTimelineTime | null;
 export function timeLabel(value: unknown): string;
 export function timelineSortValue(value: unknown): number;
+export function timelineEraFor(value: unknown): { key: string; label: string; order: number } | null;
+
+export function compareTimelineSortValues(
+  aValue: number,
+  bValue: number,
+  direction?: 1 | -1,
+  aOrder?: number,
+  bOrder?: number
+): number;

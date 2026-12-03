@@ -1,5 +1,6 @@
 ---
 import type { ArticleWorldStateProps } from '../../types/article';
+import { formatDisplayDate } from '../../lib/date-format.mjs';
 
 type Props = ArticleWorldStateProps;
 const { states = [] } = Astro.props;
@@ -11,7 +12,7 @@ const { states = [] } = Astro.props;
     {states.map((state) => (
       <article class="world-state-snapshot">
         <div class="world-state-header">
-          <span class="world-state-date">{state.date}</span>
+          <span class="world-state-date">{formatDisplayDate(state.date)}</span>
           <h3 class="world-state-label">{state.label}</h3>
         </div>
       </article>

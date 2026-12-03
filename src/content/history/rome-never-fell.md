@@ -23,18 +23,22 @@ divergence:
   alternateOutcome: A reduced Western Roman state survives as a regional power and cultural anchor.
 timeline:
 - id: rome-never-fell-timeline-1
+  headingId: the-fifth-century-the-empire-that-almost-survived
   date: 5th century
   title: The empire survives
   description: The Western Roman state avoids final collapse.
 - id: rome-never-fell-timeline-2
+  headingId: a-smaller-stronger-rome
   date: 6th century
   title: A smaller Rome
   description: The empire consolidates a more limited territory in the western Mediterranean.
 - id: rome-never-fell-timeline-3
+  headingId: no-middle-ages
   date: Medieval period
   title: Roman continuity
   description: Roman law, Latin, and imperial institutions persist in altered forms.
 - id: rome-never-fell-timeline-4
+  headingId: no-renaissance
   date: '1500'
   title: A different Europe
   description: Europe develops without the familiar historical divide between Rome and the Middle Ages.

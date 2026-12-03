@@ -1,13 +1,61 @@
-/* Remaining global design tokens. */
-/* =====================================================================
-   HAD IT GONE — SINGLE SOURCE OF TRUTH
-   Adjust the variables below to change the shared visual language.
-   ===================================================================== */
+/* HAD IT GONE — global visual identity.
+   This file is the single source of truth for site-wide color values
+   and shared visual tokens. Keep component-specific semantic colors local. */
 :root {
   /* Global canvas */
-  --hig-site-background: #06101b;
+  --hig-site-background: #071522;
   --hig-site-background-image: url('/images/platform-hero-background.png');
-  --hig-site-background-overlay: linear-gradient(180deg, rgba(3,14,24,.18) 0%, rgba(3,14,24,.40) 55%, rgba(3,12,21,.72) 100%);
+  --hig-site-background-overlay: linear-gradient(
+    180deg,
+    rgba(3, 14, 24, .16) 0%,
+    rgba(3, 14, 24, .38) 55%,
+    rgba(3, 12, 21, .68) 100%
+  );
+
+  /* Core palette */
+  --hig-surface-primary: #102638;
+  --hig-surface-secondary: #193448;
+  --hig-surface-inset: #0b1d2b;
+  --hig-surface-soft: rgba(25, 52, 72, .48);
+  --hig-surface-border: rgba(145, 178, 201, .24);
+  --hig-surface-border-strong: rgba(145, 178, 201, .42);
+
+  --hig-accent: #e5ae52;
+  --hig-accent-hover: #f0c978;
+  --hig-accent-border: rgba(229, 174, 82, .30);
+  --hig-accent-border-strong: rgba(229, 174, 82, .52);
+
+  --hig-text-primary: #e9e3d8;
+  --hig-text-secondary: #b8c5d0;
+
+  /* Article editorial system — semantic surfaces and accents */
+  --hig-editorial-ink: #091a28;
+  --hig-editorial-paper: #e9e3d8;
+  --hig-editorial-muted: #b8c5d0;
+  --hig-editorial-blue: #70b6d8;
+  --hig-editorial-teal: #4aa6a2;
+  --hig-editorial-surface-lead: linear-gradient(135deg, rgba(24, 57, 76, .78), rgba(9, 26, 40, .18));
+  --hig-editorial-surface-highlight: linear-gradient(115deg, rgba(24, 55, 74, .66), rgba(12, 31, 47, .28));
+  --hig-editorial-surface-quote: linear-gradient(120deg, rgba(22, 75, 82, .42), rgba(16, 38, 56, .22));
+  --hig-editorial-rule: rgba(145, 178, 201, .24);
+  --hig-editorial-rule-strong: rgba(112, 182, 216, .48);
+
+  /* Balanced article reading surfaces — lighter than the near-black pass */
+  --hig-editorial-reading-field: rgba(13, 32, 48, .93);
+  --hig-editorial-reading-field-mobile: rgba(13, 32, 48, .95);
+  --hig-editorial-lead-surface: linear-gradient(125deg, rgba(35, 72, 92, .96), rgba(17, 43, 61, .94));
+  --hig-editorial-highlight-surface: linear-gradient(110deg, rgba(36, 73, 91, .68), rgba(18, 43, 61, .42));
+  --hig-editorial-quote-surface: linear-gradient(120deg, rgba(29, 86, 91, .62), rgba(24, 54, 72, .76));
+  --hig-editorial-timeline-surface: rgba(24, 49, 66, .78);
+  --hig-editorial-timeline-surface-alt: rgba(31, 62, 80, .72);
+
+
+  /* Editorial typography and comparison hierarchy */
+  --hig-editorial-body-size: clamp(1.07rem, 1.08vw, 1.18rem);
+  --hig-editorial-body-leading: 1.80;
+  --hig-editorial-heading-rule: linear-gradient(90deg, rgba(229, 174, 82, .78), rgba(112, 182, 216, .48), transparent);
+  --hig-editorial-reality-border: rgba(145, 178, 201, .34);
+  --hig-editorial-alternate-border: rgba(229, 174, 82, .52);
 
   /* Header and footer */
   --hig-header-background: transparent;
@@ -21,61 +69,47 @@
   --hig-header-search-size: 22px;
   --hig-footer-link-size: 15px;
   --hig-footer-copy-size: 14px;
-  --hig-chrome-text: #edf2f7;
-  --hig-chrome-muted: #b8c7d5;
-  --hig-chrome-accent: #e9b65a;
-  --hig-control-surface: rgba(12, 31, 48, .82);
-  --hig-control-border: rgba(145, 178, 201, .58);
-  --hig-control-focus: rgba(233, 182, 90, .72);
+  --hig-chrome-text: var(--hig-text-primary);
+  --hig-chrome-muted: var(--hig-text-secondary);
+  --hig-chrome-accent: var(--hig-accent);
+  --hig-control-surface: rgba(16, 38, 56, .88);
+  --hig-control-border: rgba(145, 178, 201, .42);
+  --hig-control-focus: rgba(240, 201, 120, .76);
 
-  /* Page headings — same level as Homepage */
+  /* Page headings */
   --hig-page-title-font: Georgia, 'Times New Roman', serif;
   --hig-page-title-size: clamp(2.8rem, 4.2vw, 4.4rem);
   --hig-page-title-weight: 500;
   --hig-page-title-style: italic;
   --hig-page-title-line-height: 1.08;
   --hig-page-title-letter-spacing: -.035em;
-  --hig-page-title-color: #e3b568;
-  --hig-page-title-accent: #e3b568;
+  --hig-page-title-color: var(--hig-accent-hover);
+  --hig-page-title-accent: var(--hig-accent-hover);
   --hig-page-title-top-gap: clamp(20px, 2.5vh, 36px);
   --hig-page-title-bottom-gap: clamp(16px, 2vh, 28px);
 
-  /* Shared warm surface hierarchy — blue canvas remains unchanged. */
-  --hig-surface-primary: #493d35;
-  --hig-surface-secondary: #5d4b3f;
-  --hig-surface-inset: #78604b;
-  --hig-surface-soft: rgba(120, 96, 75, .24);
-  --hig-surface-border: rgba(224, 182, 110, .30);
-  --hig-text-primary: #f3eee6;
-  --hig-text-secondary: #d2c5b8;
-
-  /* Shared article and personal cards */
-  --hig-card-background: #493d35;
-  --hig-card-border-color: rgba(224, 182, 110, .30);
+  /* Shared cards */
+  --hig-card-background: var(--hig-surface-primary);
+  --hig-card-border-color: var(--hig-surface-border);
   --hig-card-border-width: 1px;
   --hig-card-radius: 16px;
-  --hig-card-shadow: 0 8px 24px rgba(0,0,0,.22);
-  --hig-card-shadow-hover: 0 14px 32px rgba(0,0,0,.38);
-  --hig-card-hover-border: #e9b65a;
+  --hig-card-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+  --hig-card-shadow-hover: 0 14px 32px rgba(0, 0, 0, .38);
+  --hig-card-hover-border: var(--hig-accent);
   --hig-card-hover-lift: -4px;
   --hig-card-transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
   --hig-card-image-height: 190px;
   --hig-card-body-padding: 20px 22px 22px;
-  --hig-card-title-color: #f3eee6;
-  --hig-card-title-hover-color: #e0b66e;
-  --hig-card-copy-color: #d2c5b8;
-  --hig-card-meta-color: #e9b65a;
+  --hig-card-title-color: var(--hig-text-primary);
+  --hig-card-title-hover-color: var(--hig-accent-hover);
+  --hig-card-copy-color: var(--hig-text-secondary);
+  --hig-card-meta-color: var(--hig-accent);
   --hig-card-grid-gap: 20px;
 
   /* Shared page composition rhythm */
   --hig-page-content-gap: 16px;
   --hig-page-section-gap: 24px;
-
-  /* Shared section rhythm and search kicker */
   --hig-block-gap: 34px;
-  --hig-kicker-color: var(--hig-gold);
+  --hig-kicker-color: var(--hig-accent);
   --hig-kicker-size: .78rem;
 }
-
-
-

@@ -15,6 +15,4 @@ variables:
   - key: institutional_continuity
     value: 90
     status: SIMULATED
-causedBy:
-  - alexandria-timeline-2
 evidence: []

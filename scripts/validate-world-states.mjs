@@ -7,6 +7,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const STATES_DIR = join(ROOT, 'src', 'data', 'world-states');
 const GRAPH_FILE = join(ROOT, 'src', 'data', 'content-graph.json');
 const DEFINITIONS_FILE = join(ROOT, 'src', 'data', 'world-variable-definitions.yaml');
+const CAUSAL_RELATIONS_FILE = join(ROOT, 'src', 'data', 'causal-relations.yaml');
 
 const ALLOWED_STATUSES = new Set([
   'CANON',
@@ -241,7 +242,6 @@ function validateState(file, graphNodeMap, definitions) {
     'time',
     'status',
     'variables',
-    'causedBy',
     'evidence',
   ]) {
     if (!(field in state)) {
@@ -311,23 +311,8 @@ function validateState(file, graphNodeMap, definitions) {
 
   validateVariables(state.variables, definitions, label);
 
-  if (Array.isArray(state.causedBy)) {
-    state.causedBy.forEach((eventId, index) => {
-      if (typeof eventId !== 'string' || !eventId.trim()) {
-        error(`${label}: causedBy[${index}] must be a non-empty event ID string.`);
-      } else {
-        const event = graphNodeMap.get(eventId);
-
-        if (!event) {
-          error(`${label}: causedBy references unknown graph node "${eventId}".`);
-        } else if (event.kind !== 'timeline-event') {
-          error(`${label}: causedBy reference "${eventId}" is not a timeline-event node.`);
-        }
-      }
-    });
-  } else {
-    error(`${label}: causedBy must be an array.`);
-  }
+  // Causal state relationships are validated centrally from
+  // src/data/causal-relations.yaml, not from the legacy causedBy field.
 
   if (Array.isArray(state.evidence)) {
     state.evidence.forEach((item, index) => {
@@ -366,6 +351,7 @@ function main() {
     [STATES_DIR, 'World State directory'],
     [GRAPH_FILE, 'Content Graph'],
     [DEFINITIONS_FILE, 'Variable definitions'],
+    [CAUSAL_RELATIONS_FILE, 'Canonical causal relation registry'],
   ]) {
     if (!existsSync(file)) {
       error(`${description} not found: ${relative(ROOT, file)}`);
@@ -407,6 +393,38 @@ function main() {
   }
 
   const definitions = loadVariableDefinitions();
+  const causalRegistry = readYaml(CAUSAL_RELATIONS_FILE);
+  const causalRelations = Array.isArray(causalRegistry?.relations)
+    ? causalRegistry.relations
+    : [];
+
+  if (!Array.isArray(causalRegistry?.relations)) {
+    error('Causal relation registry must contain a relations array.');
+  } else {
+    const relationIds = new Set();
+    for (const [index, relation] of causalRelations.entries()) {
+      if (!isObject(relation)) {
+        error(`Causal relation registry: relations[${index}] must be an object.`);
+        continue;
+      }
+      if (typeof relation.id !== 'string' || !relation.id.trim()) {
+        error(`Causal relation registry: relations[${index}].id must be a non-empty string.`);
+      } else if (relationIds.has(relation.id)) {
+        error(`Causal relation registry: duplicate ID "${relation.id}".`);
+      } else {
+        relationIds.add(relation.id);
+      }
+      if (relation.type !== 'STATE_CAUSED_BY') continue;
+      const stateNode = graphNodeMap.get(relation.from);
+      const eventNode = graphNodeMap.get(relation.to);
+      if (!stateNode || stateNode.kind !== 'world-state') {
+        error(`Causal relation "${relation.id}": source must be an existing world-state node.`);
+      }
+      if (!eventNode || eventNode.kind !== 'timeline-event') {
+        error(`Causal relation "${relation.id}": target must be an existing timeline-event node.`);
+      }
+    }
+  }
 
   const files = readdirSync(STATES_DIR)
     .filter((name) => /\.(yaml|yml)$/i.test(name))

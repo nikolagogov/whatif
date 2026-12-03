@@ -1,11 +1,17 @@
-import type { ArticleData, ArticleTimelineItem } from '../../types/article';
+import type { ArticleTimelineItem } from '../../types/article';
+import type { TimelineEvent } from '../timeline/repository';
 
-/** Project canonical article timeline records into the component contract. */
+/** Project canonical repository events into the article timeline component contract. */
 export function buildArticleTimeline(
-  timeline: ArticleData['timeline'] = []
+  events: TimelineEvent[] = []
 ): ArticleTimelineItem[] {
-  return timeline.map((item) => ({
-    ...item,
-    targetHeading: item.headingId ?? null,
+  return events.map((event) => ({
+    id: event.id,
+    title: event.title,
+    description: event.description,
+    date: event.date,
+    headingId: event.headingId,
+    articleHeadingUrl: event.articleHeadingUrl,
+    timelineUrl: event.timelineUrl,
   }));
 }

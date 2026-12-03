@@ -9,6 +9,7 @@ const PATHS = {
   states: path.join(ROOT, "src", "data", "world-states"),
   variables: path.join(ROOT, "src", "data", "world-variable-definitions.yaml"),
   transitions: path.join(ROOT, "src", "data", "world-transitions.yaml"),
+  causalRelations: path.join(ROOT, "src", "data", "causal-relations.yaml"),
   graph: path.join(ROOT, "src", "data", "content-graph.json"),
 };
 
@@ -68,12 +69,19 @@ function valuesEqual(a, b) {
 
 function validate() {
   const transitionRegistry = readYaml(PATHS.transitions);
+  const causalRegistry = readYaml(PATHS.causalRelations);
   const variableRegistry = readYaml(PATHS.variables);
   const graph = readJson(PATHS.graph);
 
   if (!Array.isArray(transitionRegistry?.transitions)) {
     throw new Error(
       "world-transitions.yaml must contain a transitions array."
+    );
+  }
+
+  if (!Array.isArray(causalRegistry?.relations)) {
+    throw new Error(
+      "causal-relations.yaml must contain a relations array."
     );
   }
 
@@ -161,12 +169,15 @@ function validate() {
       .map((node) => node.id)
   );
 
-  const causalEdges = graph.edges.filter(
-    (edge) =>
-      edge?.type === "causes" ||
-      edge?.type === "results_in"
+  const canonicalRelations = causalRegistry.relations.filter(
+    relation => relation && typeof relation === "object"
   );
-
+  const causalEdges = canonicalRelations.filter(
+    relation => relation.type === "causes" || relation.type === "results_in"
+  );
+  const transitionRelations = canonicalRelations.filter(
+    relation => String(relation.type ?? "").startsWith("TRANSITION_")
+  );
   const causalPairs = new Set(
     causalEdges.map((edge) => `${edge.from}->${edge.to}`)
   );
@@ -300,6 +311,21 @@ function validate() {
     transitionIds.add(id);
 
     const context = `Transition "${id}"`;
+
+    const expectedTransitionRelations = [
+      { type: "TRANSITION_FROM_STATE", from: id, to: fromStateId },
+      { type: "TRANSITION_TO_STATE", from: id, to: toStateId },
+      { type: "TRANSITION_TRIGGERED_BY", from: id, to: eventId },
+    ];
+    for (const expected of expectedTransitionRelations) {
+      const matches = transitionRelations.filter(
+        relation => relation.type === expected.type &&
+          relation.from === expected.from && relation.to === expected.to
+      );
+      if (matches.length !== 1) {
+        error(`${context}: causal-relations.yaml must contain exactly one ${expected.type} relation (${expected.from} -> ${expected.to}); found ${matches.length}.`);
+      }
+    }
 
     for (const [field, value] of Object.entries({
       worldId,

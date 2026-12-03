@@ -3,6 +3,7 @@ import { articleRoute, worldRoute, ROUTES } from '../../lib/routes';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { getWorldStatesByWorldAndDivergence } from '../../lib/world/repository';
+import { formatDisplayDate } from '../../lib/date-format.mjs';
 
 // Turning Point pages are intentionally hidden while the underlying
 // Divergence model and page implementation are retained.
@@ -27,7 +28,7 @@ const articleUrl = articleRoute(sector, post.id);
     </header>
 
     <section class="what-if-section divergence-grid" aria-labelledby="divergence-heading">
-      <div><p class="eyebrow">THE POINT OF DIVERGENCE</p><h2 id="divergence-heading">{divergence.date ? `${divergence.date}: ` : ''}{divergence.title}</h2><p class="muted">The moment history takes a different path.</p></div>
+      <div><p class="eyebrow">THE POINT OF DIVERGENCE</p><h2 id="divergence-heading">{divergence.date ? `${formatDisplayDate(divergence.date)}: ` : ''}{divergence.title}</h2><p class="muted">The moment history takes a different path.</p></div>
       <div class="outcome-card reference"><span class="card-label">OUR TIMELINE</span><p>{divergence.referenceOutcome}</p></div>
       <div class="outcome-card alternate"><span class="card-label">ALTERNATE TIMELINE</span><p>{divergence.alternateOutcome}</p></div>
     </section>
@@ -35,7 +36,7 @@ const articleUrl = articleRoute(sector, post.id);
     {states.length > 0 && <section class="what-if-section" aria-labelledby="states-heading">
       <div class="section-heading"><div><p class="eyebrow">THE ALTERNATE WORLD</p><h2 id="states-heading">How the world develops</h2></div><a class="text-link" href={worldRoute(world!.id)}>Open world page →</a></div>
       <div class="state-grid">
-        {states.map((state) => <article class="state-card"><p class="timeline-date">{state.time.label}</p><h3>{state.name}</h3>{state.description && <p>{state.description}</p>}</article>)}
+        {states.map((state) => <article class="state-card"><p class="timeline-date">{formatDisplayDate(state.time.label)}</p><h3>{state.name}</h3>{state.description && <p>{state.description}</p>}</article>)}
       </div>
     </section>}
 

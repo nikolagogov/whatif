@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-18T22:09:50.203Z",
+  "generatedAt": "2026-12-01T09:49:11.565Z",
   "stats": {
     "nodes": 179,
-    "edges": 411,
+    "edges": 412,
     "articles": 13,
     "errors": 0,
     "warnings": 0
@@ -1035,7 +1035,7 @@
       "time": {
         "label": "3rd–2nd centuries BC",
         "startYear": -299,
-        "endYear": -99,
+        "endYear": -100,
         "precision": "century-range"
       },
       "description": "Greek influence expands westward while Rome follows a different political path.",
@@ -2609,12 +2609,6 @@
       "to": "divergence-alexandria-library-survives"
     },
     {
-      "id": "world-state-caused-by:world-state-alexandria-2nd-century:alexandria-timeline-2",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-alexandria-2nd-century",
-      "to": "alexandria-timeline-2"
-    },
-    {
       "id": "world-state-world:world-state-alexandria-medieval-period:world-alexandria-survives",
       "type": "STATE_OF_WORLD",
       "from": "world-state-alexandria-medieval-period",
@@ -2625,12 +2619,6 @@
       "type": "STATE_OF_DIVERGENCE",
       "from": "world-state-alexandria-medieval-period",
       "to": "divergence-alexandria-library-survives"
-    },
-    {
-      "id": "world-state-caused-by:world-state-alexandria-medieval-period:alexandria-timeline-5",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-alexandria-medieval-period",
-      "to": "alexandria-timeline-5"
     },
     {
       "id": "world-state-world:world-state-aztec-europe-1521:world-aztec-atlantic",
@@ -2657,12 +2645,6 @@
       "to": "divergence-cuban-crisis-escalates"
     },
     {
-      "id": "world-state-caused-by:world-state-cuban-crisis-global-order:new-world-order-2020s",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-cuban-crisis-global-order",
-      "to": "new-world-order-2020s"
-    },
-    {
       "id": "world-state-world:world-state-cuban-crisis-human-survival:world-nuclear-war-1962",
       "type": "STATE_OF_WORLD",
       "from": "world-state-cuban-crisis-human-survival",
@@ -2673,12 +2655,6 @@
       "type": "STATE_OF_DIVERGENCE",
       "from": "world-state-cuban-crisis-human-survival",
       "to": "divergence-cuban-crisis-escalates"
-    },
-    {
-      "id": "world-state-caused-by:world-state-cuban-crisis-human-survival:nuclear-winter",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-cuban-crisis-human-survival",
-      "to": "nuclear-winter"
     },
     {
       "id": "world-state-world:world-state-dinosaurs-alternate-intelligence:world-dinosaurs-survive",
@@ -2693,12 +2669,6 @@
       "to": "divergence-asteroid-misses-earth"
     },
     {
-      "id": "world-state-caused-by:world-state-dinosaurs-alternate-intelligence:event-alternate-intelligence",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-dinosaurs-alternate-intelligence",
-      "to": "event-alternate-intelligence"
-    },
-    {
       "id": "world-state-world:world-state-dinosaurs-cenozoic:world-dinosaurs-survive",
       "type": "STATE_OF_WORLD",
       "from": "world-state-dinosaurs-cenozoic",
@@ -2709,12 +2679,6 @@
       "type": "STATE_OF_DIVERGENCE",
       "from": "world-state-dinosaurs-cenozoic",
       "to": "divergence-asteroid-misses-earth"
-    },
-    {
-      "id": "world-state-caused-by:world-state-dinosaurs-cenozoic:event-dinosaurs-continue-evolving",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-dinosaurs-cenozoic",
-      "to": "event-dinosaurs-continue-evolving"
     },
     {
       "id": "world-state-world:world-state-internet-present-day:world-disconnected-world",
@@ -2765,12 +2729,6 @@
       "to": "divergence-mars-keeps-oceans"
     },
     {
-      "id": "world-state-caused-by:world-state-mars-ancient-environment:event-mars-retains-habitability",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-mars-ancient-environment",
-      "to": "event-mars-retains-habitability"
-    },
-    {
       "id": "world-state-world:world-state-mars-present-day:world-living-mars",
       "type": "STATE_OF_WORLD",
       "from": "world-state-mars-present-day",
@@ -2781,12 +2739,6 @@
       "type": "STATE_OF_DIVERGENCE",
       "from": "world-state-mars-present-day",
       "to": "divergence-mars-keeps-oceans"
-    },
-    {
-      "id": "world-state-caused-by:world-state-mars-present-day:event-mars-space-race",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-mars-present-day",
-      "to": "event-mars-space-race"
     },
     {
       "id": "world-state-world:world-state-napoleon-egypt-1810:world-napoleonic-europe",
@@ -2801,12 +2753,6 @@
       "to": "divergence-egypt-1798"
     },
     {
-      "id": "world-state-caused-by:world-state-napoleon-egypt-1810:event-eastern-empire",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-napoleon-egypt-1810",
-      "to": "event-eastern-empire"
-    },
-    {
       "id": "world-state-world:world-state-rome-never-fell-1500:world-western-rome-survives",
       "type": "STATE_OF_WORLD",
       "from": "world-state-rome-never-fell-1500",
@@ -2817,12 +2763,6 @@
       "type": "STATE_OF_DIVERGENCE",
       "from": "world-state-rome-never-fell-1500",
       "to": "divergence-western-rome-survives"
-    },
-    {
-      "id": "world-state-caused-by:world-state-rome-never-fell-1500:rome-never-fell-timeline-4",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-rome-never-fell-1500",
-      "to": "rome-never-fell-timeline-4"
     },
     {
       "id": "world-state-world:world-state-rome-never-fell-6th-century:world-western-rome-survives",
@@ -2837,12 +2777,6 @@
       "to": "divergence-western-rome-survives"
     },
     {
-      "id": "world-state-caused-by:world-state-rome-never-fell-6th-century:rome-never-fell-timeline-2",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-rome-never-fell-6th-century",
-      "to": "rome-never-fell-timeline-2"
-    },
-    {
       "id": "world-state-world:world-state-spanish-armada-late-16th-century:world-spanish-armada-victory",
       "type": "STATE_OF_WORLD",
       "from": "world-state-spanish-armada-late-16th-century",
@@ -2853,12 +2787,6 @@
       "type": "STATE_OF_DIVERGENCE",
       "from": "world-state-spanish-armada-late-16th-century",
       "to": "divergence-spanish-armada-lands"
-    },
-    {
-      "id": "world-state-caused-by:world-state-spanish-armada-late-16th-century:spanish-armada-timeline-2",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-spanish-armada-late-16th-century",
-      "to": "spanish-armada-timeline-2"
     },
     {
       "id": "world-state-world:world-state-spanish-armada-modern-era:world-spanish-armada-victory",
@@ -2873,12 +2801,6 @@
       "to": "divergence-spanish-armada-lands"
     },
     {
-      "id": "world-state-caused-by:world-state-spanish-armada-modern-era:spanish-armada-timeline-4",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-spanish-armada-modern-era",
-      "to": "spanish-armada-timeline-4"
-    },
-    {
       "id": "world-state-world:world-state-vienna-1683-18th-century:world-ottoman-vienna",
       "type": "STATE_OF_WORLD",
       "from": "world-state-vienna-1683-18th-century",
@@ -2889,12 +2811,6 @@
       "type": "STATE_OF_DIVERGENCE",
       "from": "world-state-vienna-1683-18th-century",
       "to": "divergence-vienna-falls"
-    },
-    {
-      "id": "world-state-caused-by:world-state-vienna-1683-18th-century:vienna-1683-timeline-3",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-vienna-1683-18th-century",
-      "to": "vienna-1683-timeline-3"
     },
     {
       "id": "world-state-world:world-state-vienna-1683-late-17th-century:world-ottoman-vienna",
@@ -2909,12 +2825,6 @@
       "to": "divergence-vienna-falls"
     },
     {
-      "id": "world-state-caused-by:world-state-vienna-1683-late-17th-century:vienna-1683-timeline-2",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-vienna-1683-late-17th-century",
-      "to": "vienna-1683-timeline-2"
-    },
-    {
       "id": "world-state-world:world-state-waterloo-1815-1820:world-napoleonic-europe",
       "type": "STATE_OF_WORLD",
       "from": "world-state-waterloo-1815-1820",
@@ -2925,12 +2835,6 @@
       "type": "STATE_OF_DIVERGENCE",
       "from": "world-state-waterloo-1815-1820",
       "to": "divergence-waterloo-1815"
-    },
-    {
-      "id": "world-state-caused-by:world-state-waterloo-1815-1820:event-european-order",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-waterloo-1815-1820",
-      "to": "event-european-order"
     },
     {
       "id": "world-state-world:world-state-alexander-west-after-arabian-campaign:world-alexander-west",
@@ -2945,12 +2849,6 @@
       "to": "divergence-alexander-survives"
     },
     {
-      "id": "world-state-caused-by:world-state-alexander-west-after-arabian-campaign:arabian-campaign-322-bc",
-      "type": "STATE_CAUSED_BY",
-      "from": "world-state-alexander-west-after-arabian-campaign",
-      "to": "arabian-campaign-322-bc"
-    },
-    {
       "id": "world-state-world:world-state-alexander-west-balance-of-power:world-alexander-west",
       "type": "STATE_OF_WORLD",
       "from": "world-state-alexander-west-balance-of-power",
@@ -2961,24 +2859,6 @@
       "type": "STATE_OF_DIVERGENCE",
       "from": "world-state-alexander-west-balance-of-power",
       "to": "divergence-alexander-survives"
-    },
-    {
-      "id": "transition-from-state:transition-arabian-campaign-322-bc:world-state-alexander-west-initial",
-      "type": "TRANSITION_FROM_STATE",
-      "from": "transition-arabian-campaign-322-bc",
-      "to": "world-state-alexander-west-initial"
-    },
-    {
-      "id": "transition-to-state:transition-arabian-campaign-322-bc:world-state-alexander-west-after-arabian-campaign",
-      "type": "TRANSITION_TO_STATE",
-      "from": "transition-arabian-campaign-322-bc",
-      "to": "world-state-alexander-west-after-arabian-campaign"
-    },
-    {
-      "id": "transition-triggered-by:transition-arabian-campaign-322-bc:arabian-campaign-322-bc",
-      "type": "TRANSITION_TRIGGERED_BY",
-      "from": "transition-arabian-campaign-322-bc",
-      "to": "arabian-campaign-322-bc"
     },
     {
       "id": "article-timeline-event:article:history/000000001:alexander-survives-323-bc",
@@ -3387,121 +3267,20 @@
       "article": "article:society/000000012"
     },
     {
-      "id": "article-relationship:article:history/000000001:ALLIANCE:entity-macedon:place-greek-mediterranean",
-      "type": "ALLIANCE",
-      "from": "entity-macedon",
-      "to": "place-greek-mediterranean",
-      "article": "article:history/000000001",
-      "evidence": "src/content/history/alexander-west.md",
-      "label": "Imperial expansion shapes the Mediterranean"
-    },
-    {
-      "id": "article-relationship:article:history/000000001:RIVALRY:entity-macedon:entity-carthage",
-      "type": "RIVALRY",
-      "from": "entity-macedon",
-      "to": "entity-carthage",
-      "article": "article:history/000000001",
-      "evidence": "src/content/history/alexander-west.md",
-      "label": "Competition for western influence"
-    },
-    {
-      "id": "article-relationship:article:history/000000001:results_in:alexander-survives-323-bc:arabian-campaign-322-bc",
-      "type": "results_in",
-      "from": "alexander-survives-323-bc",
-      "to": "arabian-campaign-322-bc",
-      "article": "article:history/000000001",
-      "evidence": "src/content/history/alexander-west.md",
-      "label": "Alexander's survival enables the Arabian campaign"
-    },
-    {
-      "id": "article-relationship:article:history/000000001:causes:divergence-alexander-survives:alexander-survives-323-bc",
+      "id": "article-relationship:article:history/000000007:causes:divergence-western-rome-survives:rome-never-fell-timeline-1",
       "type": "causes",
-      "from": "divergence-alexander-survives",
-      "to": "alexander-survives-323-bc",
-      "article": "article:history/000000001",
-      "evidence": "src/content/history/alexander-west.md",
-      "label": "Alexander's survival begins the alternate timeline"
+      "from": "divergence-western-rome-survives",
+      "to": "rome-never-fell-timeline-1",
+      "article": "article:history/000000007",
+      "evidence": "src/content/history/rome-never-fell.md"
     },
     {
-      "id": "article-relationship:article:history/000000002:causes:divergence-alexandria-library-survives:alexandria-timeline-1",
+      "id": "article-relationship:article:history/000000008:causes:divergence-spanish-armada-lands:spanish-armada-timeline-1",
       "type": "causes",
-      "from": "divergence-alexandria-library-survives",
-      "to": "alexandria-timeline-1",
-      "article": "article:history/000000002",
-      "evidence": "src/content/history/alexandria.md",
-      "label": "The surviving library preserves the continuity of knowledge"
-    },
-    {
-      "id": "article-relationship:article:history/000000002:KNOWLEDGE_EXCHANGE:entity-alexandrian-scholars:entity-islamic-scholarly-world",
-      "type": "KNOWLEDGE_EXCHANGE",
-      "from": "entity-alexandrian-scholars",
-      "to": "entity-islamic-scholarly-world",
-      "article": "article:history/000000002",
-      "evidence": "src/content/history/alexandria.md",
-      "label": "Scientific knowledge is preserved and transmitted"
-    },
-    {
-      "id": "article-relationship:article:history/000000003:causes:divergence-aztecs-discover-europe:article:history/aztec-europe:timeline:1",
-      "type": "causes",
-      "from": "divergence-aztecs-discover-europe",
-      "to": "article:history/aztec-europe:timeline:1",
-      "article": "article:history/000000003",
-      "evidence": "src/content/history/aztec-europe.md",
-      "label": "Aztec ocean-going ships enable the Atlantic crossing"
-    },
-    {
-      "id": "article-relationship:article:history/000000003:located-in:place-tenochtitlan:polity-aztec-empire",
-      "type": "located-in",
-      "from": "place-tenochtitlan",
-      "to": "polity-aztec-empire",
-      "article": "article:history/000000003",
-      "evidence": "src/content/history/aztec-europe.md",
-      "label": "Capital of"
-    },
-    {
-      "id": "article-relationship:article:history/000000003:diplomatic-contact:polity-aztec-empire:polity-portugal",
-      "type": "diplomatic-contact",
-      "from": "polity-aztec-empire",
-      "to": "polity-portugal",
-      "article": "article:history/000000003",
-      "evidence": "src/content/history/aztec-europe.md",
-      "label": "Alternate diplomatic relations"
-    },
-    {
-      "id": "article-relationship:article:history/000000004:causes:divergence-cuban-crisis-escalates:nuclear-exchange-1962",
-      "type": "causes",
-      "from": "divergence-cuban-crisis-escalates",
-      "to": "nuclear-exchange-1962",
-      "article": "article:history/000000004",
-      "evidence": "src/content/history/cuban-crisis.md",
-      "label": "The failed crisis settlement triggers nuclear exchange"
-    },
-    {
-      "id": "article-relationship:article:history/000000004:CONFLICT:state-united-states:state-soviet-union",
-      "type": "CONFLICT",
-      "from": "state-united-states",
-      "to": "state-soviet-union",
-      "article": "article:history/000000004",
-      "evidence": "src/content/history/cuban-crisis.md",
-      "label": "Nuclear exchange escalates"
-    },
-    {
-      "id": "article-relationship:article:history/000000004:SHIFT_OF_POWER:region-southern-hemisphere:region-northern-hemisphere",
-      "type": "SHIFT_OF_POWER",
-      "from": "region-southern-hemisphere",
-      "to": "region-northern-hemisphere",
-      "article": "article:history/000000004",
-      "evidence": "src/content/history/cuban-crisis.md",
-      "label": "Relative global influence changes"
-    },
-    {
-      "id": "article-relationship:article:history/000000005:causes:divergence-umayyads-win-tours:article:history/islamic-europe:timeline:1",
-      "type": "causes",
-      "from": "divergence-umayyads-win-tours",
-      "to": "article:history/islamic-europe:timeline:1",
-      "article": "article:history/000000005",
-      "evidence": "src/content/history/islamic-europe.md",
-      "label": "The Umayyad victory opens the way for expansion into Europe"
+      "from": "divergence-spanish-armada-lands",
+      "to": "spanish-armada-timeline-1",
+      "article": "article:history/000000008",
+      "evidence": "src/content/history/spanish-armada.md"
     },
     {
       "id": "article-relationship:article:history/000000006:causes:divergence-egypt-1798:event-aboukir-victory",
@@ -3536,6 +3315,313 @@
       "evidence": "src/content/history/napoleon-egypt.md"
     },
     {
+      "id": "article-relationship:article:history/000000005:causes:divergence-umayyads-win-tours:article:history/islamic-europe:timeline:1",
+      "type": "causes",
+      "from": "divergence-umayyads-win-tours",
+      "to": "article:history/islamic-europe:timeline:1",
+      "article": "article:history/000000005",
+      "evidence": "src/content/history/islamic-europe.md"
+    },
+    {
+      "id": "article-relationship:article:history/000000004:causes:divergence-cuban-crisis-escalates:nuclear-exchange-1962",
+      "type": "causes",
+      "from": "divergence-cuban-crisis-escalates",
+      "to": "nuclear-exchange-1962",
+      "article": "article:history/000000004",
+      "evidence": "src/content/history/cuban-crisis.md"
+    },
+    {
+      "id": "article-relationship:article:history/000000001:results_in:alexander-survives-323-bc:arabian-campaign-322-bc",
+      "type": "results_in",
+      "from": "alexander-survives-323-bc",
+      "to": "arabian-campaign-322-bc",
+      "article": "article:history/000000001",
+      "evidence": "src/content/history/alexander-west.md"
+    },
+    {
+      "id": "article-relationship:article:history/000000001:causes:divergence-alexander-survives:alexander-survives-323-bc",
+      "type": "causes",
+      "from": "divergence-alexander-survives",
+      "to": "alexander-survives-323-bc",
+      "article": "article:history/000000001",
+      "evidence": "src/content/history/alexander-west.md"
+    },
+    {
+      "id": "article-relationship:article:history/000000009:causes:divergence-vienna-falls:vienna-1683-timeline-1",
+      "type": "causes",
+      "from": "divergence-vienna-falls",
+      "to": "vienna-1683-timeline-1",
+      "article": "article:history/000000009",
+      "evidence": "src/content/history/vienna-1683.md"
+    },
+    {
+      "id": "article-relationship:article:history/000000003:causes:divergence-aztecs-discover-europe:article:history/aztec-europe:timeline:1",
+      "type": "causes",
+      "from": "divergence-aztecs-discover-europe",
+      "to": "article:history/aztec-europe:timeline:1",
+      "article": "article:history/000000003",
+      "evidence": "src/content/history/aztec-europe.md"
+    },
+    {
+      "id": "article-relationship:article:history/000000002:causes:divergence-alexandria-library-survives:alexandria-timeline-1",
+      "type": "causes",
+      "from": "divergence-alexandria-library-survives",
+      "to": "alexandria-timeline-1",
+      "article": "article:history/000000002",
+      "evidence": "src/content/history/alexandria.md"
+    },
+    {
+      "id": "article-relationship:article:history/000000010:causes:divergence-waterloo-1815:event-waterloo-victory",
+      "type": "causes",
+      "from": "divergence-waterloo-1815",
+      "to": "event-waterloo-victory",
+      "article": "article:history/000000010",
+      "evidence": "src/content/history/waterloo-1815.md"
+    },
+    {
+      "id": "article-relationship:article:history/000000010:results_in:event-waterloo-victory:event-french-consolidation",
+      "type": "results_in",
+      "from": "event-waterloo-victory",
+      "to": "event-french-consolidation",
+      "article": "article:history/000000010",
+      "evidence": "src/content/history/waterloo-1815.md"
+    },
+    {
+      "id": "article-relationship:article:history/000000010:results_in:event-french-consolidation:event-european-order",
+      "type": "results_in",
+      "from": "event-french-consolidation",
+      "to": "event-european-order",
+      "article": "article:history/000000010",
+      "evidence": "src/content/history/waterloo-1815.md"
+    },
+    {
+      "id": "article-relationship:article:science/000000011:causes:divergence-asteroid-misses-earth:event-asteroid-misses-earth",
+      "type": "causes",
+      "from": "divergence-asteroid-misses-earth",
+      "to": "event-asteroid-misses-earth",
+      "article": "article:science/000000011",
+      "evidence": "src/content/science/dinosaurs.md"
+    },
+    {
+      "id": "article-relationship:article:space/000000013:causes:divergence-mars-keeps-oceans:event-mars-retains-habitability",
+      "type": "causes",
+      "from": "divergence-mars-keeps-oceans",
+      "to": "event-mars-retains-habitability",
+      "article": "article:space/000000013",
+      "evidence": "src/content/space/mars.md"
+    },
+    {
+      "id": "article-relationship:article:society/000000012:causes:divergence-web-never-invented:article:society/internet:timeline:1",
+      "type": "causes",
+      "from": "divergence-web-never-invented",
+      "to": "article:society/internet:timeline:1",
+      "article": "article:society/000000012",
+      "evidence": "src/content/society/internet.md"
+    },
+    {
+      "id": "world-state-caused-by:world-state-mars-ancient-environment:event-mars-retains-habitability",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-mars-ancient-environment",
+      "to": "event-mars-retains-habitability",
+      "evidence": "src/data/world-states/mars-ancient-environment.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-cuban-crisis-global-order:new-world-order-2020s",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-cuban-crisis-global-order",
+      "to": "new-world-order-2020s",
+      "evidence": "src/data/world-states/cuban-crisis-global-order.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-spanish-armada-modern-era:spanish-armada-timeline-4",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-spanish-armada-modern-era",
+      "to": "spanish-armada-timeline-4",
+      "evidence": "src/data/world-states/spanish-armada-modern-era.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-alexander-west-after-arabian-campaign:arabian-campaign-322-bc",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-alexander-west-after-arabian-campaign",
+      "to": "arabian-campaign-322-bc",
+      "evidence": "src/data/world-states/world-state-alexander-west-after-arabian-campaign.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-vienna-1683-late-17th-century:vienna-1683-timeline-2",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-vienna-1683-late-17th-century",
+      "to": "vienna-1683-timeline-2",
+      "evidence": "src/data/world-states/vienna-1683-late-17th-century.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-alexandria-medieval-period:alexandria-timeline-5",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-alexandria-medieval-period",
+      "to": "alexandria-timeline-5",
+      "evidence": "src/data/world-states/alexandria-medieval-period.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-dinosaurs-alternate-intelligence:event-alternate-intelligence",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-dinosaurs-alternate-intelligence",
+      "to": "event-alternate-intelligence",
+      "evidence": "src/data/world-states/dinosaurs-alternate-intelligence.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-cuban-crisis-human-survival:nuclear-winter",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-cuban-crisis-human-survival",
+      "to": "nuclear-winter",
+      "evidence": "src/data/world-states/cuban-crisis-human-survival.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-waterloo-1815-1820:event-european-order",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-waterloo-1815-1820",
+      "to": "event-european-order",
+      "evidence": "src/data/world-states/waterloo-1815-1820.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-rome-never-fell-6th-century:rome-never-fell-timeline-2",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-rome-never-fell-6th-century",
+      "to": "rome-never-fell-timeline-2",
+      "evidence": "src/data/world-states/rome-never-fell-6th-century.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-napoleon-egypt-1810:event-eastern-empire",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-napoleon-egypt-1810",
+      "to": "event-eastern-empire",
+      "evidence": "src/data/world-states/napoleon-egypt-1810.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-mars-present-day:event-mars-space-race",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-mars-present-day",
+      "to": "event-mars-space-race",
+      "evidence": "src/data/world-states/mars-present-day.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-dinosaurs-cenozoic:event-dinosaurs-continue-evolving",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-dinosaurs-cenozoic",
+      "to": "event-dinosaurs-continue-evolving",
+      "evidence": "src/data/world-states/dinosaurs-cenozoic.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-spanish-armada-late-16th-century:spanish-armada-timeline-2",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-spanish-armada-late-16th-century",
+      "to": "spanish-armada-timeline-2",
+      "evidence": "src/data/world-states/spanish-armada-late-16th-century.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-rome-never-fell-1500:rome-never-fell-timeline-4",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-rome-never-fell-1500",
+      "to": "rome-never-fell-timeline-4",
+      "evidence": "src/data/world-states/rome-never-fell-1500.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-vienna-1683-18th-century:vienna-1683-timeline-3",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-vienna-1683-18th-century",
+      "to": "vienna-1683-timeline-3",
+      "evidence": "src/data/world-states/vienna-1683-18th-century.yaml"
+    },
+    {
+      "id": "world-state-caused-by:world-state-alexandria-2nd-century:alexandria-timeline-2",
+      "type": "STATE_CAUSED_BY",
+      "from": "world-state-alexandria-2nd-century",
+      "to": "alexandria-timeline-2",
+      "evidence": "src/data/world-states/alexandria-2nd-century.yaml"
+    },
+    {
+      "id": "transition-from-state:transition-arabian-campaign-322-bc:world-state-alexander-west-initial",
+      "type": "TRANSITION_FROM_STATE",
+      "from": "transition-arabian-campaign-322-bc",
+      "to": "world-state-alexander-west-initial",
+      "evidence": "src/data/world-transitions.yaml"
+    },
+    {
+      "id": "transition-to-state:transition-arabian-campaign-322-bc:world-state-alexander-west-after-arabian-campaign",
+      "type": "TRANSITION_TO_STATE",
+      "from": "transition-arabian-campaign-322-bc",
+      "to": "world-state-alexander-west-after-arabian-campaign",
+      "evidence": "src/data/world-transitions.yaml"
+    },
+    {
+      "id": "transition-triggered-by:transition-arabian-campaign-322-bc:arabian-campaign-322-bc",
+      "type": "TRANSITION_TRIGGERED_BY",
+      "from": "transition-arabian-campaign-322-bc",
+      "to": "arabian-campaign-322-bc",
+      "evidence": "src/data/world-transitions.yaml"
+    },
+    {
+      "id": "article-relationship:article:history/000000001:ALLIANCE:entity-macedon:place-greek-mediterranean",
+      "type": "ALLIANCE",
+      "from": "entity-macedon",
+      "to": "place-greek-mediterranean",
+      "article": "article:history/000000001",
+      "evidence": "src/content/history/alexander-west.md",
+      "label": "Imperial expansion shapes the Mediterranean"
+    },
+    {
+      "id": "article-relationship:article:history/000000001:RIVALRY:entity-macedon:entity-carthage",
+      "type": "RIVALRY",
+      "from": "entity-macedon",
+      "to": "entity-carthage",
+      "article": "article:history/000000001",
+      "evidence": "src/content/history/alexander-west.md",
+      "label": "Competition for western influence"
+    },
+    {
+      "id": "article-relationship:article:history/000000002:KNOWLEDGE_EXCHANGE:entity-alexandrian-scholars:entity-islamic-scholarly-world",
+      "type": "KNOWLEDGE_EXCHANGE",
+      "from": "entity-alexandrian-scholars",
+      "to": "entity-islamic-scholarly-world",
+      "article": "article:history/000000002",
+      "evidence": "src/content/history/alexandria.md",
+      "label": "Scientific knowledge is preserved and transmitted"
+    },
+    {
+      "id": "article-relationship:article:history/000000003:located-in:place-tenochtitlan:polity-aztec-empire",
+      "type": "located-in",
+      "from": "place-tenochtitlan",
+      "to": "polity-aztec-empire",
+      "article": "article:history/000000003",
+      "evidence": "src/content/history/aztec-europe.md",
+      "label": "Capital of"
+    },
+    {
+      "id": "article-relationship:article:history/000000003:diplomatic-contact:polity-aztec-empire:polity-portugal",
+      "type": "diplomatic-contact",
+      "from": "polity-aztec-empire",
+      "to": "polity-portugal",
+      "article": "article:history/000000003",
+      "evidence": "src/content/history/aztec-europe.md",
+      "label": "Alternate diplomatic relations"
+    },
+    {
+      "id": "article-relationship:article:history/000000004:CONFLICT:state-united-states:state-soviet-union",
+      "type": "CONFLICT",
+      "from": "state-united-states",
+      "to": "state-soviet-union",
+      "article": "article:history/000000004",
+      "evidence": "src/content/history/cuban-crisis.md",
+      "label": "Nuclear exchange escalates"
+    },
+    {
+      "id": "article-relationship:article:history/000000004:SHIFT_OF_POWER:region-southern-hemisphere:region-northern-hemisphere",
+      "type": "SHIFT_OF_POWER",
+      "from": "region-southern-hemisphere",
+      "to": "region-northern-hemisphere",
+      "article": "article:history/000000004",
+      "evidence": "src/content/history/cuban-crisis.md",
+      "label": "Relative global influence changes"
+    },
+    {
       "id": "article-relationship:article:history/000000006:involves:event-aboukir-victory:person-napoleon-bonaparte",
       "type": "involves",
       "from": "event-aboukir-victory",
@@ -3560,15 +3646,6 @@
       "evidence": "src/content/history/napoleon-egypt.md"
     },
     {
-      "id": "article-relationship:article:history/000000007:causes:divergence-western-rome-survives:rome-never-fell-timeline-1",
-      "type": "causes",
-      "from": "divergence-western-rome-survives",
-      "to": "rome-never-fell-timeline-1",
-      "article": "article:history/000000007",
-      "evidence": "src/content/history/rome-never-fell.md",
-      "label": "The Western Roman Empire avoids its historical collapse"
-    },
-    {
       "id": "article-relationship:article:history/000000007:POLITICAL_CONTINUITY:entity-western-roman-empire:place-rome",
       "type": "POLITICAL_CONTINUITY",
       "from": "entity-western-roman-empire",
@@ -3585,15 +3662,6 @@
       "article": "article:history/000000007",
       "evidence": "src/content/history/rome-never-fell.md",
       "label": "Imperial institutions persist in altered form"
-    },
-    {
-      "id": "article-relationship:article:history/000000008:causes:divergence-spanish-armada-lands:spanish-armada-timeline-1",
-      "type": "causes",
-      "from": "divergence-spanish-armada-lands",
-      "to": "spanish-armada-timeline-1",
-      "article": "article:history/000000008",
-      "evidence": "src/content/history/spanish-armada.md",
-      "label": "The successful landing establishes a foothold in England"
     },
     {
       "id": "article-relationship:article:history/000000008:CONFLICT:entity-spanish-empire:entity-england",
@@ -3614,15 +3682,6 @@
       "label": "Spanish power shapes the religious settlement"
     },
     {
-      "id": "article-relationship:article:history/000000009:causes:divergence-vienna-falls:vienna-1683-timeline-1",
-      "type": "causes",
-      "from": "divergence-vienna-falls",
-      "to": "vienna-1683-timeline-1",
-      "article": "article:history/000000009",
-      "evidence": "src/content/history/vienna-1683.md",
-      "label": "The Ottoman capture of Vienna changes the balance of power"
-    },
-    {
       "id": "article-relationship:article:history/000000009:CONFLICT:polity-ottoman-empire:entity-habsburg-monarchy",
       "type": "CONFLICT",
       "from": "polity-ottoman-empire",
@@ -3639,22 +3698,6 @@
       "article": "article:history/000000009",
       "evidence": "src/content/history/vienna-1683.md",
       "label": "European powers adjust to Ottoman expansion"
-    },
-    {
-      "id": "article-relationship:article:history/000000010:causes:divergence-waterloo-1815:event-waterloo-victory",
-      "type": "causes",
-      "from": "divergence-waterloo-1815",
-      "to": "event-waterloo-victory",
-      "article": "article:history/000000010",
-      "evidence": "src/content/history/waterloo-1815.md"
-    },
-    {
-      "id": "article-relationship:article:history/000000010:results_in:event-waterloo-victory:event-french-consolidation",
-      "type": "results_in",
-      "from": "event-waterloo-victory",
-      "to": "event-french-consolidation",
-      "article": "article:history/000000010",
-      "evidence": "src/content/history/waterloo-1815.md"
     },
     {
       "id": "article-relationship:article:history/000000010:involves:event-waterloo-victory:person-napoleon-bonaparte",
@@ -3681,15 +3724,6 @@
       "evidence": "src/content/history/waterloo-1815.md"
     },
     {
-      "id": "article-relationship:article:science/000000011:causes:divergence-asteroid-misses-earth:event-asteroid-misses-earth",
-      "type": "causes",
-      "from": "divergence-asteroid-misses-earth",
-      "to": "event-asteroid-misses-earth",
-      "article": "article:science/000000011",
-      "evidence": "src/content/science/dinosaurs.md",
-      "label": "The asteroid's miss prevents the mass extinction"
-    },
-    {
       "id": "article-relationship:article:science/000000011:ECOLOGICAL_PRESSURE:group-dinosaurs:group-mammals",
       "type": "ECOLOGICAL_PRESSURE",
       "from": "group-dinosaurs",
@@ -3708,15 +3742,6 @@
       "label": "Different ecosystems alter evolutionary opportunities"
     },
     {
-      "id": "article-relationship:article:space/000000013:causes:divergence-mars-keeps-oceans:event-mars-retains-habitability",
-      "type": "causes",
-      "from": "divergence-mars-keeps-oceans",
-      "to": "event-mars-retains-habitability",
-      "article": "article:space/000000013",
-      "evidence": "src/content/space/mars.md",
-      "label": "Mars retains its oceans and remains potentially habitable"
-    },
-    {
       "id": "article-relationship:article:space/000000013:PLANETARY_CHANGE:planet-mars:feature-ancient-oceans",
       "type": "PLANETARY_CHANGE",
       "from": "planet-mars",
@@ -3733,15 +3758,6 @@
       "article": "article:space/000000013",
       "evidence": "src/content/space/mars.md",
       "label": "Evidence of ancient life changes science and philosophy"
-    },
-    {
-      "id": "article-relationship:article:society/000000012:causes:divergence-web-never-invented:article:society/internet:timeline:1",
-      "type": "causes",
-      "from": "divergence-web-never-invented",
-      "to": "article:society/internet:timeline:1",
-      "article": "article:society/000000012",
-      "evidence": "src/content/society/internet.md",
-      "label": "The Web's non-invention prevents a universal information platform"
     },
     {
       "id": "article-entity:article:history/000000001:entity-alexander",

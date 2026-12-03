@@ -62,6 +62,22 @@ const WORLD_TRANSITIONS_FILE = join(
   'world-transitions.yaml'
 );
 
+const CAUSAL_RELATIONS_FILE = join(
+  ROOT,
+  'src',
+  'data',
+  'causal-relations.yaml'
+);
+
+const CAUSAL_RELATION_TYPES = new Set([
+  'causes',
+  'results_in',
+  'STATE_CAUSED_BY',
+  'TRANSITION_FROM_STATE',
+  'TRANSITION_TO_STATE',
+  'TRANSITION_TRIGGERED_BY',
+]);
+
 const SECTORS = ['history', 'science', 'space', 'society'];
 
 const errors = [];
@@ -174,6 +190,54 @@ function loadRelationshipRegistry() {
 }
 
 const relationshipDefinitions = loadRelationshipRegistry();
+
+function loadCausalRelations() {
+  if (!existsSync(CAUSAL_RELATIONS_FILE)) {
+    addError('Missing canonical causal relation registry: src/data/causal-relations.yaml');
+    return [];
+  }
+
+  try {
+    const parsed = parseYaml(readFileSync(CAUSAL_RELATIONS_FILE, 'utf8'));
+    if (!Array.isArray(parsed?.relations)) {
+      addError('causal-relations.yaml must contain a "relations" array.');
+      return [];
+    }
+
+    const seen = new Set();
+    const relations = [];
+
+    for (const relation of parsed.relations) {
+      if (
+        !relation ||
+        typeof relation.id !== 'string' ||
+        !relation.id.trim() ||
+        typeof relation.type !== 'string' ||
+        !CAUSAL_RELATION_TYPES.has(relation.type) ||
+        typeof relation.from !== 'string' ||
+        !relation.from.trim() ||
+        typeof relation.to !== 'string' ||
+        !relation.to.trim()
+      ) {
+        addError('Invalid entry in causal-relations.yaml: id, supported type, from and to are required.');
+        continue;
+      }
+
+      if (seen.has(relation.id)) {
+        addError(`Duplicate causal relation ID "${relation.id}".`);
+        continue;
+      }
+
+      seen.add(relation.id);
+      relations.push(relation);
+    }
+
+    return relations;
+  } catch (error) {
+    addError(`Causal relation registry YAML parse error: ${error.message}`);
+    return [];
+  }
+}
 
 function addNode(node, { mergeEntity = false } = {}) {
   const existing = nodes.get(node.id);
@@ -593,9 +657,7 @@ function buildWorldStateNodes() {
       description: state.description ?? null,
       status: state.status ?? null,
       variables: state.variables ?? [],
-      causedBy: Array.isArray(state.causedBy)
-        ? state.causedBy
-        : [],
+      causedBy: [],
       source: state._source,
     });
 
@@ -620,32 +682,7 @@ function buildWorldStateNodes() {
       });
     }
   
-    const causedBy = Array.isArray(state.causedBy)
-      ? state.causedBy
-      : state.causedBy
-        ? [state.causedBy]
-        : [];
 
-    for (const cause of causedBy) {
-      const eventId =
-        typeof cause === 'string'
-          ? cause
-          : cause?.id;
-
-      if (typeof eventId !== 'string' || !eventId) {
-        addWarning(
-          `Invalid causedBy reference in world state "${id}".`
-        );
-        continue;
-      }
-
-      addEdge({
-        id: `world-state-caused-by:${id}:${eventId}`,
-        type: 'STATE_CAUSED_BY',
-        from: id,
-        to: eventId,
-      });
-    }
   }
 }
 
@@ -715,32 +752,7 @@ function buildWorldTransitionNodes() {
       source: 'src/data/world-transitions.yaml',
     });
 
-    if (typeof fromStateId === 'string' && fromStateId) {
-      addEdge({
-        id: `transition-from-state:${id}:${fromStateId}`,
-        type: 'TRANSITION_FROM_STATE',
-        from: id,
-        to: fromStateId,
-      });
-    }
 
-    if (typeof toStateId === 'string' && toStateId) {
-      addEdge({
-        id: `transition-to-state:${id}:${toStateId}`,
-        type: 'TRANSITION_TO_STATE',
-        from: id,
-        to: toStateId,
-      });
-    }
-
-    if (typeof eventId === 'string' && eventId) {
-      addEdge({
-        id: `transition-triggered-by:${id}:${eventId}`,
-        type: 'TRANSITION_TRIGGERED_BY',
-        from: id,
-        to: eventId,
-      });
-    }
   }
 }
 
@@ -793,6 +805,13 @@ function buildArticleRelationshipEdges() {
 
     for (const relationship of relationships) {
       if (
+        relationship &&
+        CAUSAL_RELATION_TYPES.has(relationship.type)
+      ) {
+        continue;
+      }
+
+      if (
         !relationship ||
         typeof relationship.type !== 'string' ||
         typeof relationship.from !== 'string' ||
@@ -819,6 +838,36 @@ function buildArticleRelationshipEdges() {
 
       addEdge(edge);
     }
+  }
+}
+
+function buildCausalRelationEdges() {
+  const relations = loadCausalRelations();
+
+  // Project canonical state-cause relations onto World State nodes for
+  // transition-candidate diagnostics. The YAML causedBy field is legacy
+  // metadata and is no longer read as a relationship source.
+  for (const relation of relations) {
+    if (relation.type !== 'STATE_CAUSED_BY') continue;
+    const stateNode = nodes.get(relation.from);
+    if (stateNode) {
+      stateNode.causedBy ??= [];
+      if (!stateNode.causedBy.includes(relation.to)) {
+        stateNode.causedBy.push(relation.to);
+      }
+    }
+  }
+
+  for (const relation of relations) {
+    addEdge({
+      id: relation.id,
+      type: relation.type,
+      from: relation.from,
+      to: relation.to,
+      ...(relation.article ? { article: relation.article } : {}),
+      ...(relation.evidence ? { evidence: relation.evidence } : {}),
+      ...(relation.label ? { label: relation.label } : {}),
+    });
   }
 }
 
@@ -1189,6 +1238,7 @@ function main() {
   buildWorldStateNodes();
   buildWorldTransitionNodes();
   buildTimelineEventNodes();
+  buildCausalRelationEdges();
   buildArticleRelationshipEdges();
   buildEntityNodes();
 

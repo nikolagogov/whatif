@@ -36,6 +36,7 @@ const {
   type = 'website',
 } = Astro.props;
 
+const isHomePage = Astro.url.pathname === '/';
 const currentSector = Astro.url.pathname.split('/')[1] || '';
 const isDiscoverActive = ['content', 'history', 'science', 'space', 'society', 'latest'].includes(currentSector);
 const isExploreActive = ['explore', 'timeline', 'branches', 'compare', 'causality', 'world', 'world-graph'].includes(currentSector);
@@ -80,15 +81,32 @@ const absoluteUrl = url
   <body>
     {type === 'article' && <div class="reading-progress" id="readingProgress"></div>}
 
-    <SiteHeader pathname={Astro.url.pathname} searchData={headerSearchData} />
+    {!isHomePage && <SiteHeader pathname={Astro.url.pathname} searchData={headerSearchData} />}
 
     <div class:list={['page-frame', Astro.url.pathname === '/' && 'platform-page-frame']}>
       <slot />
     </div>
 
-    <SiteFooter />
+    {!isHomePage && <SiteFooter />}
 
-    <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+    <button class="back-to-top" id="backToTop" aria-label="Back to top" title="Back to top">↑</button>
+
+    <script>
+      const backToTop = document.getElementById('backToTop');
+      if (backToTop) {
+        const updateBackToTop = () => {
+          backToTop.classList.toggle('visible', window.scrollY > 240);
+        };
+        updateBackToTop();
+        window.addEventListener('scroll', updateBackToTop, { passive: true });
+        backToTop.addEventListener('click', () => {
+          window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          });
+        });
+      }
+    </script>
 
 
   </body>

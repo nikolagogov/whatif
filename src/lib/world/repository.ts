@@ -1,16 +1,16 @@
 import { getAllArticles } from '../article/repository';
-import { getTimelineEventsByWorld } from '../timeline/repository';
+import { getTimelineEventsByWorld, type TimelineEvent } from '../timeline/repository';
 import type { SectorArticle } from '../../types/article';
 import { getWorldStates, type WorldState } from '../world-states';
 import { articleRoute } from '../routes';
 
 type ArticleWorld = NonNullable<SectorArticle['data']['world']>;
-type ArticleTimelineRecord = NonNullable<SectorArticle['data']['timeline']>[number];
 
-export interface WorldTimelineItem extends ArticleTimelineRecord {
-  articleUrl: string;
-  articleTitle: string;
-}
+export type WorldTimelineItem = Pick<
+  TimelineEvent,
+  'id' | 'headingId' | 'date' | 'title' | 'description' |
+  'articleUrl' | 'articleTitle' | 'articleHeadingUrl' | 'timelineUrl'
+>;
 
 export interface WorldPageData {
   world: ArticleWorld;
@@ -68,6 +68,8 @@ export async function getWorldPageData(
     description: event.description,
     articleUrl: event.articleUrl,
     articleTitle: event.articleTitle,
+    articleHeadingUrl: event.articleHeadingUrl,
+    timelineUrl: event.timelineUrl,
   }));
 
   const uniqueArticles = [...new Map(

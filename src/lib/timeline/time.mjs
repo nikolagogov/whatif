@@ -121,7 +121,7 @@ export function normalizeTime(value) {
       return {
         label,
         startYear: 1 - first * 100,
-        endYear: 1 - (second - 1) * 100,
+        endYear: (1 - second) * 100,
         precision: 'century-range',
       };
     }
@@ -133,8 +133,8 @@ export function normalizeTime(value) {
     if (century >= 1) {
       return {
         label,
-        startYear: -century * 100,
-        endYear: -(century - 1) * 100 - 1,
+        startYear: 1 - century * 100,
+        endYear: (1 - century) * 100,
         precision: 'century',
       };
     }
@@ -188,6 +188,63 @@ export function normalizeTime(value) {
   return { label, precision: 'unknown' };
 }
 
+/**
+ * Return the calendar-century bucket for a dated Timeline event.
+ * Broad descriptive labels and deep-time dates stay at their era level;
+ * no missing year is inferred.
+ */
+export function timelineCenturyFor(value) {
+  const normalized = normalizeTime(value);
+  if (!normalized || typeof normalized !== 'object') return null;
+  if (String(normalized.precision ?? '').startsWith('deep-time')) return null;
+
+  const startYear = Number(normalized.startYear ?? normalized.year);
+  const endYear = Number(normalized.endYear ?? normalized.year ?? startYear);
+  if (!Number.isFinite(startYear) || !Number.isFinite(endYear) ||
+      Math.abs(startYear) > 100000 || Math.abs(endYear) > 100000) return null;
+
+  const centuryForYear = (year) => ({
+    isBC: year <= 0,
+    number: year <= 0 ? Math.ceil((1 - year) / 100) : Math.ceil(year / 100),
+  });
+  const start = centuryForYear(startYear);
+  const end = centuryForYear(endYear);
+  if (start.number < 1 || end.number < 1) return null;
+
+  const ordinal = (number) => {
+    const remainder100 = number % 100;
+    const suffix = remainder100 >= 11 && remainder100 <= 13
+      ? 'th'
+      : number % 10 === 1
+        ? 'st'
+        : number % 10 === 2
+          ? 'nd'
+          : number % 10 === 3
+            ? 'rd'
+            : 'th';
+    return `${number}${suffix}`;
+  };
+
+  let label;
+  if (start.isBC && end.isBC) {
+    label = start.number === end.number
+      ? `${ordinal(start.number)} century BC`
+      : `${ordinal(start.number)}–${ordinal(end.number)} centuries BC`;
+  } else if (!start.isBC && !end.isBC) {
+    label = start.number === end.number
+      ? `${ordinal(start.number)} century AD`
+      : `${ordinal(start.number)}–${ordinal(end.number)} centuries AD`;
+  } else {
+    label = `${ordinal(start.number)} century BC–${ordinal(end.number)} century AD`;
+  }
+
+  return {
+    key: `${start.isBC ? 'bc' : 'ad'}-${start.number}-${end.isBC ? 'bc' : 'ad'}-${end.number}`,
+    label,
+    order: startYear,
+  };
+}
+
 export function timeLabel(value) {
   if (typeof value === 'string') return value;
   if (value && typeof value === 'object') {
@@ -195,6 +252,55 @@ export function timeLabel(value) {
     if (typeof value.year === 'number') return String(value.year);
   }
   return '';
+}
+
+
+/**
+ * Assign a Timeline date to a human-readable historical period.
+ * Descriptive labels are classified explicitly; no synthetic calendar dates
+ * are introduced for events whose source date is intentionally broad.
+ */
+export function timelineEraFor(value) {
+  const normalized = normalizeTime(value);
+  const label = timeLabel(normalized).trim().toLowerCase();
+  const precision = normalized?.precision ?? 'unknown';
+  const sortValue = timelineSortValue(normalized);
+
+  if (
+    precision.startsWith('deep-time') ||
+    /^(cenozoic era|millions of years later|ancient mars)$/.test(label)
+  ) {
+    return { key: 'deep-time', label: 'Deep time', order: -1000000 };
+  }
+
+  if (label === 'ancient civilizations') {
+    return { key: 'ancient-world', label: 'Ancient world', order: -500000 };
+  }
+
+  if (label === 'medieval period') {
+    return { key: 'middle-ages', label: 'Middle Ages', order: 500 };
+  }
+
+  if (label === 'modern era') {
+    return { key: 'modern', label: 'Modern era', order: 1800 };
+  }
+
+  if (
+    /^(present day|today|current|present)$/.test(label) ||
+    sortValue === Number.MAX_SAFE_INTEGER - 1
+  ) {
+    return { key: 'contemporary', label: 'Contemporary era', order: 1945 };
+  }
+
+  if (Number.isFinite(sortValue) && sortValue < Number.MAX_SAFE_INTEGER) {
+    if (sortValue >= 1945) return { key: 'contemporary', label: 'Contemporary era', order: 1945 };
+    if (sortValue >= 1800) return { key: 'modern', label: 'Modern era', order: 1800 };
+    if (sortValue >= 1500) return { key: 'early-modern', label: 'Early modern period', order: 1500 };
+    if (sortValue >= 500) return { key: 'middle-ages', label: 'Middle Ages', order: 500 };
+    return { key: 'ancient-world', label: 'Ancient world', order: -500000 };
+  }
+
+  return null;
 }
 
 export function timelineSortValue(value) {
@@ -206,4 +312,18 @@ export function timelineSortValue(value) {
   const label = timeLabel(normalized).trim().toLowerCase();
   if (/present|modern|today|current/.test(label)) return Number.MAX_SAFE_INTEGER - 1;
   return Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * Shared ordering for Timeline events. Unknown dates always remain last,
+ * regardless of direction; equal dates retain their original source order.
+ */
+export function compareTimelineSortValues(aValue, bValue, direction = 1, aOrder = 0, bOrder = 0) {
+  const aUnknown = !Number.isFinite(aValue) || aValue === Number.MAX_SAFE_INTEGER;
+  const bUnknown = !Number.isFinite(bValue) || bValue === Number.MAX_SAFE_INTEGER;
+
+  if (aUnknown !== bUnknown) return aUnknown ? 1 : -1;
+  if (aUnknown && bUnknown) return aOrder - bOrder;
+
+  return (aValue - bValue) * direction || aOrder - bOrder;
 }

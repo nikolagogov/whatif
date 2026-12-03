@@ -106,6 +106,7 @@ const graphPayload = JSON.stringify(contentGraph)
   <script type="application/json" id="wg-data" is:inline set:html={graphPayload}></script>
   <script>
     import { timelineSortValue, timeLabel } from '../lib/timeline/time.mjs';
+    import { formatDisplayDate } from '../lib/date-format.mjs';
 
     type GraphNode = {
       id: string;
@@ -133,7 +134,7 @@ const graphPayload = JSON.stringify(contentGraph)
     };
 
     function graphNodeTimeLabel(node: GraphNode): string {
-      return node.date || timeLabel(node.time);
+      return formatDisplayDate(node.date || timeLabel(node.time));
     }
 
     type GraphEdge = {

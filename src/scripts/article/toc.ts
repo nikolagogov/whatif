@@ -89,12 +89,22 @@ export function initArticleToc(): void {
   document.querySelectorAll<HTMLAnchorElement>('.timeline-event-link').forEach((link) => {
     const targetId = link.getAttribute('data-target-heading');
     if (!targetId) { link.removeAttribute('href'); return; }
-    let targetHeading = headings.find((heading) => heading.id === targetId);
-    if (!targetHeading) targetHeading = headings.find((heading) => makeHeadingId(heading.textContent?.trim() ?? '') === targetId);
-    if (!targetHeading) { link.removeAttribute('href'); return; }
-    targetHeading.id = targetId;
+    let targetElement = articleBody.querySelector<HTMLElement>(`#${CSS.escape(targetId)}`);
+    if (!targetElement) {
+      targetElement = headings.find((heading) => makeHeadingId(heading.textContent?.trim() ?? '') === targetId) ?? null;
+    }
+    if (!targetElement) { link.removeAttribute('href'); return; }
+    targetElement.id = targetId;
     link.href = `#${targetId}`;
-    link.addEventListener('click', (event) => { event.preventDefault(); scrollToHeading(targetHeading!); });
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const target = targetElement!.tagName === 'H2'
+        ? (targetElement!.closest('.narrative-section') ?? targetElement!)
+        : targetElement!;
+      const targetTop = target.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+      history.pushState(null, '', `#${targetId}`);
+    });
   });
 
   if (!hasContents) return;

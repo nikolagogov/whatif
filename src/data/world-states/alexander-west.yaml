@@ -26,8 +26,6 @@ variables:
       western_mediterranean: "Emerging strategic frontier"
     status: SIMULATED
 
-causedBy: []
-
 evidence:
   - article: "history/alexander-west"
     claim: "Alexander recovers from his illness and secures his existing empire."

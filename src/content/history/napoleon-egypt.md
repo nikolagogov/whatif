@@ -23,18 +23,22 @@ divergence:
   alternateOutcome: Napoleon consolidates French control over Egypt and the Levant.
 timeline:
 - id: event-aboukir-victory
+  headingId: narrative-section-0000000062
   date: '1798-08-01'
   title: The French fleet survives Aboukir Bay
   description: Nelson's attack fails, and French naval presence in the Eastern Mediterranean is preserved.
 - id: event-egypt-consolidation
+  headingId: narrative-section-0000000063
   date: '1799'
   title: French control over Egypt is consolidated
   description: Napoleon remains in the East and builds a permanent administration.
 - id: event-levant-campaign
+  headingId: narrative-section-0000000064
   date: '1800'
   title: The Levant campaign succeeds
   description: French forces take Acre and push into Syria.
 - id: event-eastern-empire
+  headingId: narrative-section-0000000065
   date: 1810s
   title: An Eastern French empire emerges
   description: Egypt and the Levant become a permanent part of the French sphere.

@@ -23,22 +23,27 @@ divergence:
   alternateOutcome: The library survives as a continuing institution, preserving and extending scientific knowledge.
 timeline:
 - id: alexandria-timeline-1
+  headingId: the-fire-that-never-spread
   date: 48 BC
   title: The library survives
   description: Caesar's fire damages the harbour district but leaves the library intact.
 - id: alexandria-timeline-2
+  headingId: a-city-built-on-scrolls
   date: 2nd century AD
   title: Alexandria's scientific centre
   description: Scholars and engineers develop a continuous research tradition.
 - id: alexandria-timeline-3
+  headingId: the-fire-that-never-spread
   date: 3rd century AD
   title: Early mechanization
   description: Mechanical power finds wider use in mines, workshops, and agriculture.
 - id: alexandria-timeline-4
+  headingId: when-rome-falls-knowledge-survives
   date: 7th century
   title: Knowledge crosses cultures
   description: Alexandria connects Greek scholarship with Arabic, Persian, and Indian intellectual traditions.
 - id: alexandria-timeline-5
+  headingId: the-industrial-revolution-of-the-middle-ages
   date: Medieval period
   title: Scientific continuity
   description: Knowledge accumulates through connected scholarly institutions rather than repeated rediscovery.

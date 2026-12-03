@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "qa": "node scripts/qa-relationships.mjs && node scripts/qa-images.mjs",
+    "qa": "node scripts/qa-relationships.mjs && node scripts/qa-images.mjs && node scripts/qa-timeline.mjs",
     "graph:build": "node scripts/build-content-graph.mjs",
     "world:validate": "node scripts/validate-world-states.mjs",
     "causality:validate": "node scripts/validate-causality.mjs",
@@ -19,14 +19,26 @@
     "migration:inventory": "node scripts/migration-inventory.mjs",
     "links:check": "node scripts/check-internal-links.mjs",
     "editor": "node scripts/article-editor/server.mjs",
-    "admin": "node scripts/article-editor/server.mjs"
+    "admin": "node scripts/article-editor/server.mjs",
+    "prebuild": "npm run qa",
+    "causality:engine:test": "node --test scripts/causality-engine.test.mjs",
+    "causality:coverage": "node scripts/causality-coverage.mjs",
+    "causality:regression:test": "node --test scripts/causality-regression.test.mjs",
+    "causality:path": "node scripts/causality-path.mjs",
+    "causality:path:test": "node --test scripts/causality-path.test.mjs",
+    "causality:path:coverage": "node scripts/causality-path-coverage.mjs",
+    "causality:path:coverage:test": "node --test scripts/causality-path-coverage.test.mjs",
+    "causality:model:diagnostics:test": "node --test scripts/causal-model-diagnostics.test.mjs",
+    "causality:branches:validate": "node scripts/validate-causal-branches.mjs",
+    "causality:branches:test": "node --test scripts/causal-branching.test.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
     "astro": "^7.4.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "github-slugger": "^2.0.0"
   },
   "allowScripts": {
     "esbuild": true

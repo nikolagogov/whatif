@@ -20,6 +20,7 @@ const PATHS = {
     "data",
     "world-transitions.yaml"
   ),
+  causalRelations: path.join(ROOT, "src", "data", "causal-relations.yaml"),
   graph: path.join(ROOT, "src", "data", "content-graph.json"),
 };
 
@@ -161,11 +162,16 @@ function applyTransition(transitionId) {
   }
 
   const registry = readYaml(PATHS.transitions);
+  const causalRegistry = readYaml(PATHS.causalRelations);
   const variableRegistry = readYaml(PATHS.variables);
   const graph = readJson(PATHS.graph);
 
   if (!Array.isArray(registry?.transitions)) {
     fail("world-transitions.yaml must contain a transitions array.");
+  }
+
+  if (!Array.isArray(causalRegistry?.relations)) {
+    fail("causal-relations.yaml must contain a relations array.");
   }
 
   const definitions = variableRegistry?.variables;
@@ -411,7 +417,6 @@ function applyTransition(transitionId) {
     variables: [...variables.values()].sort((a, b) =>
       a.key.localeCompare(b.key)
     ),
-    causedBy: [transition.eventId],
     evidence: Array.isArray(transition.evidence)
       ? transition.evidence
       : [],
@@ -452,12 +457,82 @@ function applyTransition(transitionId) {
     }
   }
 
-  // Exclusive create prevents overwriting an existing file.
-  fs.writeFileSync(
-    outputPath,
-    YAML.stringify(target),
-    { encoding: "utf8", flag: "wx" }
+  // Keep the canonical causal registry in sync with the new state and
+  // transition. The legacy causedBy field is no longer written.
+  const relationEvidence = "src/data/world-transitions.yaml";
+  const requiredRelations = [
+    {
+      id: `transition-from-state:${transition.id}:${transition.fromStateId}`,
+      type: "TRANSITION_FROM_STATE",
+      from: transition.id,
+      to: transition.fromStateId,
+      evidence: relationEvidence,
+    },
+    {
+      id: `transition-to-state:${transition.id}:${transition.toStateId}`,
+      type: "TRANSITION_TO_STATE",
+      from: transition.id,
+      to: transition.toStateId,
+      evidence: relationEvidence,
+    },
+    {
+      id: `transition-triggered-by:${transition.id}:${transition.eventId}`,
+      type: "TRANSITION_TRIGGERED_BY",
+      from: transition.id,
+      to: transition.eventId,
+      evidence: relationEvidence,
+    },
+    {
+      id: `world-state-caused-by:${transition.toStateId}:${transition.eventId}`,
+      type: "STATE_CAUSED_BY",
+      from: transition.toStateId,
+      to: transition.eventId,
+      evidence: `src/data/world-states/${transition.toStateId}.yaml`,
+    },
+  ];
+
+  const existingById = new Map(
+    causalRegistry.relations.map(relation => [relation?.id, relation])
   );
+  for (const relation of requiredRelations) {
+    const existing = existingById.get(relation.id);
+    if (existing) {
+      if (
+        existing.type !== relation.type ||
+        existing.from !== relation.from ||
+        existing.to !== relation.to
+      ) {
+        fail(`Canonical causal relation ID collision: "${relation.id}".`);
+      }
+      continue;
+    }
+    causalRegistry.relations.push(relation);
+  }
+
+  const registryTemp = `${PATHS.causalRelations}.tmp`;
+  const stateTemp = `${outputPath}.tmp`;
+  try {
+    fs.writeFileSync(registryTemp, YAML.stringify(causalRegistry), { encoding: "utf8", flag: "wx" });
+    fs.writeFileSync(stateTemp, YAML.stringify(target), { encoding: "utf8", flag: "wx" });
+    // The target path was checked above; rename the state first, then publish
+    // the registry. If registry publication fails, remove the new state.
+    fs.renameSync(stateTemp, outputPath);
+    try {
+      fs.copyFileSync(registryTemp, PATHS.causalRelations);
+    } catch (cause) {
+      fs.unlinkSync(outputPath);
+      throw cause;
+    }
+    // Cleanup is best-effort after both canonical files are published.
+    try {
+      fs.unlinkSync(registryTemp);
+    } catch {}
+  } catch (cause) {
+    for (const temporary of [registryTemp, stateTemp]) {
+      if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
+    }
+    throw cause;
+  }
 
   console.log("");
   console.log("HAD IT GONE — World Transition Applied");

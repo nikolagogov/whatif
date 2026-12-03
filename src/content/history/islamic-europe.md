@@ -27,23 +27,28 @@ divergence:
     Europe's religious, political, and intellectual development.
 timeline:
 - id: article:history/islamic-europe:timeline:1
+  headingId: a-different-kind-of-conquest
   date: '732'
   title: The Umayyads win at Tours
   description: The Frankish defeat creates an opportunity for further Muslim expansion into Western Europe.
 - id: article:history/islamic-europe:timeline:2
+  headingId: what-would-europe-have-looked-like
   date: 8th–9th centuries
   title: Muslim rule expands into France
   description: If political stability and military success continue, parts of Western Europe come under lasting Islamic rule.
 - id: article:history/islamic-europe:timeline:3
+  headingId: a-different-kind-of-renaissance
   date: Medieval period
   title: Intellectual and cultural exchange grows
   description: Arabic scholarship, European traditions, and knowledge from across the Islamic world interact in new centres
     of learning.
 - id: article:history/islamic-europe:timeline:4
+  headingId: the-age-of-exploration
   date: 15th–16th centuries
   title: A different age of exploration
   description: Political and maritime developments may lead to different patterns of Atlantic exploration and overseas expansion.
 - id: article:history/islamic-europe:timeline:5
+  headingId: a-world-without-the-west
   date: Present day
   title: A different conception of Europe
   description: Religious, linguistic, and political identities develop along a path unlike the historical division between

@@ -15,7 +15,7 @@ const graph = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/content-graph
  test('normalizes stored state and transition relationships without mutating graph', () => {
   const original = JSON.stringify(graph);
   const index = buildCausalityIndex(graph);
-  assert.equal(index.arcs.length, 38);
+  assert.equal(index.arcs.length, 39);
   assert.equal(JSON.stringify(graph), original);
   assert.ok(index.arcs.some((edge) => edge.type === 'STATE_CAUSED_BY'
     && edge.from === 'arabian-campaign-322-bc'
